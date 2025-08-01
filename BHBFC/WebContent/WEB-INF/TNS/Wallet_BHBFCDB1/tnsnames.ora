@@ -1,0 +1,12 @@
+bhbfcdb1_high = (description= (retry_count=20)(retry_delay=3)(address=(protocol=tcps)(port=1522)(host=adb.ap-dcc-gazipur-1.oraclecloud15.com))(connect_data=(service_name=g4e8dbab2d16a7e_bhbfcdb1_high.adb.oraclecloud.com))(security=(ssl_server_cert_dn="CN=adb.ap-dcc-gazipur-1.oraclecloud15.com, O=Oracle Corporation, L=Redwood City, ST=California, C=US")))
+
+bhbfcdb1_low = (description= (retry_count=20)(retry_delay=3)(address=(protocol=tcps)(port=1522)(host=adb.ap-dcc-gazipur-1.oraclecloud15.com))(connect_data=(service_name=g4e8dbab2d16a7e_bhbfcdb1_low.adb.oraclecloud.com))(security=(ssl_server_cert_dn="CN=adb.ap-dcc-gazipur-1.oraclecloud15.com, O=Oracle Corporation, L=Redwood City, ST=California, C=US")))
+
+bhbfcdb1_medium = (description= (retry_count=20)(retry_delay=3)(address=(protocol=tcps)(port=1522)(host=adb.ap-dcc-gazipur-1.oraclecloud15.com))(connect_data=(service_name=g4e8dbab2d16a7e_bhbfcdb1_medium.adb.oraclecloud.com))(security=(ssl_server_cert_dn="CN=adb.ap-dcc-gazipur-1.oraclecloud15.com, O=Oracle Corporation, L=Redwood City, ST=California, C=US")))
+
+bhbfcdb1_tp = (description= (retry_count=20)(retry_delay=3)(address=(protocol=tcps)(port=1522)(host=adb.ap-dcc-gazipur-1.oraclecloud15.com))(connect_data=(service_name=g4e8dbab2d16a7e_bhbfcdb1_tp.adb.oraclecloud.com))(security=(ssl_server_cert_dn="CN=adb.ap-dcc-gazipur-1.oraclecloud15.com, O=Oracle Corporation, L=Redwood City, ST=California, C=US")))
+
+bhbfcdb1_tpurgent = (description= (retry_count=20)(retry_delay=3)(address=(protocol=tcps)(port=1522)(host=adb.ap-dcc-gazipur-1.oraclecloud15.com))(connect_data=(service_name=g4e8dbab2d16a7e_bhbfcdb1_tpurgent.adb.oraclecloud.com))(security=(ssl_server_cert_dn="CN=adb.ap-dcc-gazipur-1.oraclecloud15.com, O=Oracle Corporation, L=Redwood City, ST=California, C=US")))
+
+
+

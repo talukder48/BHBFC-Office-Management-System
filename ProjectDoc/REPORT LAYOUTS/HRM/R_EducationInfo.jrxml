@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="R_EducationInfo" language="groovy" pageWidth="69" pageHeight="842" columnWidth="69" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="de6badd8-46ab-411c-976b-c9e4b79d37af">
+	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.x" value="343"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="P_PFNO" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select e.emp_name,p.degree_description,a.* from hr_education_data a join prms_employee e
+on(a.emp_id=e.emp_id)
+join hr_degreeparam p on(p.degree_code=a.degree_code)
+where a.emp_id=$P{P_PFNO}
+order by passingyear]]>
+	</queryString>
+	<field name="EMP_NAME" class="java.lang.String"/>
+	<field name="DEGREE_DESCRIPTION" class="java.lang.String"/>
+	<field name="EMP_ID" class="java.lang.String"/>
+	<field name="DEGREE_CODE" class="java.lang.String"/>
+	<field name="PASSINGYEAR" class="java.lang.String"/>
+	<field name="ROLLNO" class="java.lang.String"/>
+	<field name="UNIVERSITY_BOARD" class="java.lang.String"/>
+	<field name="INSTITUTE" class="java.lang.String"/>
+	<field name="GROUP_DISCIPLINE" class="java.lang.String"/>
+	<field name="UPDATE_BY" class="java.lang.String"/>
+	<field name="UPDATE_ON" class="java.sql.Timestamp"/>
+	<field name="RESULT" class="java.lang.String"/>
+	<variable name="v_sl" class="java.lang.Number">
+		<variableExpression><![CDATA[$V{v_sl}+1]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<columnHeader>
+		<band height="26" splitType="Stretch">
+			<staticText>
+				<reportElement x="30" y="13" width="76" height="13" uuid="74aa01c1-9daf-4b07-aa93-9e17ef67d85f"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Name of Exam.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="106" y="13" width="71" height="13" uuid="652ea2a7-0b92-4795-bf95-348a2b9a6b25"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Passing Year]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="177" y="13" width="48" height="13" uuid="6fc88bb1-07c7-4f42-8524-5ea7e8f38082"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Roll/Reg.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="225" y="13" width="137" height="13" uuid="63fd02bb-651b-4863-88fb-f5883266b133"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Board/University]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="362" y="13" width="117" height="13" uuid="70556bf2-fb12-4329-a6d5-04971b609aa0"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Institute]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="479" y="13" width="91" height="13" uuid="bb9aa821-e014-4c94-8c5d-390e56d06452"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Discipline/Subject]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="570" y="13" width="110" height="13" uuid="4c4ef5c5-d000-4648-b3d7-4f742899d418"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Division/Class/CGPA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="0" width="300" height="13" uuid="6dfc632a-04ec-4c70-8b1b-09774102fcdf"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Educational Qualifications]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="13" width="30" height="13" uuid="e6663308-ee5b-4b52-9fdf-1bc66f709c1e"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[SL ]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="13" splitType="Stretch">
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToTallestObject" x="30" y="0" width="76" height="13" uuid="21c435ac-3bb6-4022-b764-8874f0ba6187"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{DEGREE_DESCRIPTION}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToTallestObject" x="177" y="0" width="48" height="13" uuid="2e6c9033-1d3f-4fe8-b67a-72b6f0d28c42"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{ROLLNO}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToTallestObject" x="225" y="0" width="137" height="13" uuid="1442c5a5-2ed8-4e76-94ec-3945ecb8c533"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{UNIVERSITY_BOARD}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToTallestObject" x="362" y="0" width="117" height="13" uuid="3e12b72b-0161-4b96-b015-d6416794a1fa"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{INSTITUTE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToTallestObject" x="479" y="0" width="91" height="13" uuid="7ff77173-c608-4d56-b8cb-6e33113c4ea4"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{GROUP_DISCIPLINE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToTallestObject" x="106" y="0" width="71" height="13" uuid="f44353cd-6250-4640-904e-a351aa80d531"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{PASSINGYEAR}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToTallestObject" x="570" y="0" width="110" height="13" uuid="54f51b4a-aa6f-4088-81b1-3f9ee8d370db"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{RESULT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToTallestObject" x="0" y="0" width="30" height="13" uuid="a1ebafca-09e9-4dfa-a3b0-5a44d23db8a3"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$V{v_sl}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

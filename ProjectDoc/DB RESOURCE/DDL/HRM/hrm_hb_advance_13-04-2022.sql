@@ -1,0 +1,22 @@
+  CREATE TABLE hrm_hb_advance (
+    SL number NOT NULL,
+    EMP_ID number(5) NOT NULL,
+    CAT varchar2(2) NOT NULL,
+    AMOUNT number(10) NOT NULL,
+    PURPOSE varchar2(30) NOT NULL,
+    MORT_INFO varchar2(1) NOT NULL,
+    DEED_NO varchar2(10) NOT NULL,
+    REG_DATE DATE NOT NULL,
+    SUB_REG_OFFICE varchar2(30) NOT NULL,
+    GUARANTOR_NAME varchar2(50) NOT NULL,
+    GUARANTOR_PF number(5) NOT NULL,
+    GUARANTOR_DESG varchar2(30) NOT NULL,
+    GUARANTOR_POSTING varchar2(30) NOT NULL,
+    PROPERTY_ADD varchar2(100) NOT NULL,
+    NUM_OF_MORT_CHNG number(2) NOT NULL,
+    INT_RATE number(4, 2) NOT NULL,
+    REPAY_START_DATE DATE NOT NULL,
+    LAST_DATE_ADV_GRNT DATE NOT NULL,
+    INSTALLMENT_PERCENTAGE number(4,2) NOT NULL,
+      CONSTRAINT PK_hrm_hb_advance PRIMARY KEY (EMP_ID, CAT, SL)
+  );

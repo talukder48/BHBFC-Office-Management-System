@@ -1,0 +1,772 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ClassificationReport" language="groovy" pageWidth="1050" pageHeight="800" columnWidth="1010" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="8066f57a-26b6-42d6-b9da-5b7b79a1703c">
+	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="P_fin_year" class="java.lang.String"/>
+	<parameter name="p_status" class="java.lang.String"/>
+	<parameter name="p_branch" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select case
+         when NO_OF_OD_AD <0  then  'Advance'
+         when NO_OF_OD_AD =0  then  'No Overdue'
+         when NO_OF_OD_AD >0 and NO_OF_OD_AD <6  then  '1-5'
+         when NO_OF_OD_AD >=6 and NO_OF_OD_AD <12 then  '6-11'
+         when NO_OF_OD_AD >=12 and NO_OF_OD_AD <18 then  '12-17'
+         when NO_OF_OD_AD >=18 and NO_OF_OD_AD <24 then  '18-23'
+         when NO_OF_OD_AD >=24 and NO_OF_OD_AD <36 then  '24-35'
+         when NO_OF_OD_AD >=36 and NO_OF_OD_AD <60 then  '36-59'
+         when NO_OF_OD_AD >=60  then  '60-Above'
+       end SLAB,
+       LOC_CODE,
+       nature,
+       LOAN_CODE,
+       NAME1,
+       LN_CRITERIA,
+       BALANCE,
+       OVERDUE,
+       FALL_DUE,
+       RECOVERABLE,
+       INSTALLMENT,
+       NO_OF_OD_AD,repay_date,
+       ADD_MONTHS(repay_date,loan_period)Exp_date
+  from (select 'OLD' nature,
+               m.loc_code,
+               m.loan_code,
+               m.name1,
+               k.ln_criteria,
+               k.cum_prin_bal + k.cum_int_bal Balance,
+               (case
+                 when cum_prin_inst_ov + cum_int_inst_ov > 0 then
+                  cum_prin_inst_ov + cum_int_inst_ov
+                 else
+                  0
+               end) Overdue,
+               fur_int_fall_due + fur_prin_fall_due fall_due,
+
+               (case
+                 when cum_prin_inst_ov + cum_int_inst_ov > 0 then
+                  cum_prin_inst_ov + cum_int_inst_ov
+                 else
+                  0
+               end) + fur_int_fall_due + fur_prin_fall_due recoverable,
+
+               k.PRIN_INST + k.INT_INST Installment,
+               round(case k.PRIN_INST + k.INT_INST
+                       when 0 then
+                        0
+                       else
+                        (cum_prin_inst_ov + cum_int_inst_ov) /
+                        (k.PRIN_INST + k.INT_INST)
+                     end) No_of_OD_AD,
+                     k.repay_date,m.loan_period
+
+          from tmp_rpt_bal@olddb k, loan_mas@olddb m
+         where m.loan_active = 'Y'
+           and k.loc_code = m.loc_code
+           and k.loan_code = m.loan_code
+           and k.FIN_YEAR = $P{P_fin_year}
+	and m.loc_code like $P{p_branch}
+        union
+
+        select 'GOV' nature,
+               m.loc_code,
+               m.loan_code,
+               m.name1,
+               k.ln_criteria,
+               k.cum_prin_bal + k.cum_int_bal Balance,
+               (case
+                 when cum_prin_inst_ov + cum_int_inst_ov > 0 then
+                  cum_prin_inst_ov + cum_int_inst_ov
+                 else
+                  0
+               end) Overdue,
+               fur_int_fall_due + fur_prin_fall_due fall_due,
+
+               (case
+                 when cum_prin_inst_ov + cum_int_inst_ov > 0 then
+                  cum_prin_inst_ov + cum_int_inst_ov
+                 else
+                  0
+               end) + fur_int_fall_due + fur_prin_fall_due recoverable,
+
+               k.PRIN_INST + k.INT_INST Installment,
+               -1 * round(case k.PRIN_INST + k.INT_INST
+                            when 0 then
+                             0
+                            else
+                             (cum_prin_inst_ov + cum_int_inst_ov) /
+                             (k.PRIN_INST + k.INT_INST)
+                          end) No_of_OD_AD,
+                           k.repay_date,m.loan_period
+
+          from tmp_rpt_bal@govdb k, loan_mas@govdb m
+         where m.loan_active = 'Y'
+           and k.loc_code = m.loc_code
+           and k.loan_code = m.loan_code
+           and k.FIN_YEAR = $P{P_fin_year}
+	and m.loc_code like $P{p_branch}
+        union
+
+        select 'EMI' nature,
+               m.loc_code,
+               m.loan_code,
+               m.name1,
+               k.ln_criteria,
+               k.cum_prin_bal + k.cum_int_bal Balance,
+               (case
+                 when cum_prin_inst_ov + cum_n_int_inst_ov > 0 then
+                  cum_prin_inst_ov + cum_n_int_inst_ov
+                 else
+                  0
+               end) Overdue,
+               fur_int_fall_due + fur_prin_fall_due fall_due,
+
+               (case
+                 when cum_prin_inst_ov + cum_n_int_inst_ov > 0 then
+                  cum_prin_inst_ov + cum_n_int_inst_ov
+                 else
+                  0
+               end) + fur_int_fall_due + fur_prin_fall_due recoverable,
+
+               k.PRIN_INST + k.INT_INST Installment,
+               round(case k.PRIN_INST + k.INT_INST
+                       when 0 then
+                        0
+                       else
+                        (cum_prin_inst_ov + cum_n_int_inst_ov) /
+                        (k.PRIN_INST + k.INT_INST)
+                     end) No_of_OD_AD,
+                      k.repay_date,m.loan_period
+
+          from tmp_rpt_bal@emidb k, loan_mas@emidb m
+         where m.loan_active = 'Y'
+           and k.loc_code = m.loc_code
+           and k.loan_code = m.loan_code
+           and k.FIN_YEAR = $P{P_fin_year}
+	and m.loc_code like $P{p_branch}
+        union
+
+        select 'ISF' nature,
+               m.loc_code,
+               m.loan_code,
+               m.name1,
+               k.ln_criteria,
+               k.cum_prin_bal + k.cum_int_bal Balance,
+               (case
+                 when cum_prin_inst_ov + cum_n_int_inst_ov > 0 then
+                  cum_prin_inst_ov + cum_n_int_inst_ov
+                 else
+                  0
+               end) Overdue,
+               fur_int_fall_due + fur_prin_fall_due fall_due,
+
+               (case
+                 when cum_prin_inst_ov + cum_n_int_inst_ov > 0 then
+                  cum_prin_inst_ov + cum_n_int_inst_ov
+                 else
+                  0
+               end) + fur_int_fall_due + fur_prin_fall_due recoverable,
+
+               k.PRIN_INST + k.INT_INST Installment,
+               -1 * round(case k.PRIN_INST + k.INT_INST
+                            when 0 then
+                             0
+                            else
+                             (cum_prin_inst_ov + cum_n_int_inst_ov) /
+                             (k.PRIN_INST + k.INT_INST)
+                          end) No_of_OD_AD,
+                         k.repay_date,m.loan_period
+
+          from tmp_rpt_bal@isfdb k, loan_mas@isfdb m
+         where m.loan_active = 'Y'
+           and k.loc_code = m.loc_code
+           and k.loan_code = m.loan_code
+           and k.FIN_YEAR = $P{P_fin_year}
+	and m.loc_code like $P{p_branch}
+        union
+
+        select 'OCR' nature,
+               m.loc_code,
+               m.loan_code,
+               m.name1,
+               k.ln_criteria,
+               k.cum_prin_bal + k.cum_int_bal Balance,
+               (case
+                 when cum_prin_inst_ov + cum_n_int_inst_ov > 0 then
+                  cum_prin_inst_ov + cum_n_int_inst_ov
+                 else
+                  0
+               end) Overdue,
+               fur_int_fall_due + fur_prin_fall_due fall_due,
+
+               (case
+                 when cum_prin_inst_ov + cum_n_int_inst_ov > 0 then
+                  cum_prin_inst_ov + cum_n_int_inst_ov
+                 else
+                  0
+               end) + fur_int_fall_due + fur_prin_fall_due recoverable,
+
+               k.PRIN_INST + k.INT_INST Installment,
+               -1 * round(case k.PRIN_INST + k.INT_INST
+                            when 0 then
+                             0
+                            else
+                             (cum_prin_inst_ov + cum_n_int_inst_ov) /
+                             (k.PRIN_INST + k.INT_INST)
+                          end) No_of_OD_AD,
+                          k.repay_date,m.loan_period
+          from tmp_rpt_bal@ocrdb k, loan_mas@ocrdb m
+         where m.loan_active = 'Y'
+           and k.loc_code = m.loc_code
+           and k.loan_code = m.loan_code
+           and k.FIN_YEAR = $P{P_fin_year}
+  	and m.loc_code like $P{p_branch})
+ order by case
+         when NO_OF_OD_AD <0  then  'Advance'
+         when NO_OF_OD_AD =0  then  'No Overdue'
+         when NO_OF_OD_AD >0 and NO_OF_OD_AD <6  then  '1-5'
+         when NO_OF_OD_AD >=6 and NO_OF_OD_AD <12 then  '6-11'
+         when NO_OF_OD_AD >=12 and NO_OF_OD_AD <18 then  '12-17'
+         when NO_OF_OD_AD >=18 and NO_OF_OD_AD <24 then  '18-23'
+         when NO_OF_OD_AD >=24 and NO_OF_OD_AD <36 then  '24-35'
+         when NO_OF_OD_AD >=36 and NO_OF_OD_AD <60 then  '36-59'
+         when NO_OF_OD_AD >=60  then  '60-Above'
+       end,NO_OF_OD_AD, Loc_code, Loan_code]]>
+	</queryString>
+	<field name="SLAB" class="java.lang.String"/>
+	<field name="LOC_CODE" class="java.lang.String"/>
+	<field name="NATURE" class="java.lang.String"/>
+	<field name="LOAN_CODE" class="java.lang.String"/>
+	<field name="NAME1" class="java.lang.String"/>
+	<field name="LN_CRITERIA" class="java.lang.String"/>
+	<field name="BALANCE" class="java.math.BigDecimal"/>
+	<field name="OVERDUE" class="java.math.BigDecimal"/>
+	<field name="FALL_DUE" class="java.math.BigDecimal"/>
+	<field name="RECOVERABLE" class="java.math.BigDecimal"/>
+	<field name="INSTALLMENT" class="java.math.BigDecimal"/>
+	<field name="NO_OF_OD_AD" class="java.math.BigDecimal"/>
+	<field name="REPAY_DATE" class="java.sql.Timestamp"/>
+	<field name="EXP_DATE" class="java.sql.Timestamp"/>
+	<variable name="V_SL" class="java.lang.Number" resetType="Group" resetGroup="SLAB">
+		<variableExpression><![CDATA[$V{V_SL}+1]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_Balance" class="java.lang.Double" resetType="Group" resetGroup="SLAB" calculation="Sum">
+		<variableExpression><![CDATA[$F{BALANCE}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_Overdue" class="java.lang.Double" resetType="Group" resetGroup="SLAB" calculation="Sum">
+		<variableExpression><![CDATA[$F{OVERDUE}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_fallDue" class="java.lang.Double" resetType="Group" resetGroup="SLAB" calculation="Sum">
+		<variableExpression><![CDATA[$F{FALL_DUE}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_recoverable" class="java.lang.Double" resetType="Group" resetGroup="SLAB" calculation="Sum">
+		<variableExpression><![CDATA[$F{RECOVERABLE}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<group name="SLAB" isStartNewPage="true" isResetPageNumber="true" isReprintHeaderOnEachPage="true" keepTogether="true">
+		<groupExpression><![CDATA[$F{SLAB}]]></groupExpression>
+		<groupHeader>
+			<band height="64">
+				<staticText>
+					<reportElement x="5" y="38" width="341" height="13" forecolor="#000033" uuid="fd10e50a-9f91-44bb-8830-e0e42a11600e"/>
+					<box leftPadding="6" rightPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Overdue or Advance Slab]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="111" y="51" width="100" height="13" uuid="cf2349e1-3cbc-4db3-9d30-e6eb61148e40"/>
+					<box leftPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Loan A/C No.]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="211" y="51" width="135" height="13" uuid="b69c0866-ea76-4caf-b932-ac54ec5aa9f6"/>
+					<box leftPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Borrower Name]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="346" y="51" width="54" height="13" uuid="f6d2f0f7-31b7-4584-b4ad-3a69b87c6ac6"/>
+					<box leftPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Status]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="400" y="51" width="81" height="13" uuid="af557295-2c30-45e3-8324-fbfc3311376d"/>
+					<box leftPadding="0" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Loan Balance]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="729" y="51" width="63" height="13" uuid="2fdbffb4-f681-4646-8fdd-a4c9626da051"/>
+					<box leftPadding="0" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Installment ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="481" y="51" width="83" height="13" uuid="fd4909a1-4ef9-43b3-9a1e-2335e103ba45"/>
+					<box leftPadding="0" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Overdue Amt]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="792" y="51" width="78" height="13" uuid="609550c6-75ba-498e-b663-ef2143e1076c"/>
+					<box leftPadding="0" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[No of OD/Ad]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="5" y="51" width="49" height="13" uuid="ecbd371c-a593-4a02-9d32-f68b5113bedc"/>
+					<box leftPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[SL.]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="346" y="38" width="664" height="13" forecolor="#006600" uuid="d3450160-76a4-47be-993c-33eb7594a2fc"/>
+					<box leftPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SLAB}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="646" y="51" width="83" height="13" uuid="31326a0d-244d-40a1-9cda-db6bafa3b0a8"/>
+					<box leftPadding="0" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Recoverable]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="54" y="51" width="57" height="13" uuid="4dbd29c8-fa8a-4d4f-b22f-a0271ab89917"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Loc code]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="564" y="51" width="82" height="13" uuid="b99bb79b-05ad-419f-89a8-73f80793c996"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Fall Due]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="5" y="2" width="1005" height="20" forecolor="#006600" uuid="42f2bf95-7260-414a-816f-f75c2c1b81dc"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[BANGLADESH HOUSE BUILDING FINANCE CORPORATION]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="870" y="51" width="68" height="13" uuid="4a12ce30-c476-43db-95b8-08bf37ec050c"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Repay Date]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="938" y="51" width="72" height="13" uuid="5715d0e8-1570-43b4-9f46-8f3df27a7fe7"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Exp Date]]></text>
+				</staticText>
+				<textField pattern="dd/MM/yyyy h.mm a">
+					<reportElement x="870" y="0" width="140" height="22" uuid="28c0e6bc-a3ff-42d0-8c1a-c74333687164"/>
+					<textElement textAlignment="Right"/>
+					<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="5" y="22" width="1005" height="16" forecolor="#000066" uuid="4c0a6e70-d97a-4f71-ad13-d238f9494b5e"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Overdue Slab Wise All  Loan A/C  Status for Fin Year: "+$P{P_fin_year}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="8" y="22" width="57" height="16" uuid="d53d2619-9ca2-4ab5-b33d-0fefd1fea399"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Report :501]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="15">
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="400" y="0" width="81" height="14" uuid="757353b9-978f-4bcd-9851-27d457ecee98"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_Balance}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="481" y="0" width="83" height="14" uuid="03e9cc3c-5576-4e85-9d48-941d9e78a4a1"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_Overdue}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="564" y="0" width="82" height="14" uuid="d413c534-f014-4ff3-a6b4-511543b23e50"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_fallDue}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="646" y="0" width="83" height="14" uuid="f9ffcd7d-3d1e-4ab2-b843-19f29d8d4faa"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right"/>
+					<textFieldExpression><![CDATA[$V{v_recoverable}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="5" y="0" width="395" height="14" uuid="4484d716-b15b-405d-ba09-b366c2e183e7"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Sub Total for : "+$F{SLAB}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="13" splitType="Prevent">
+			<textField>
+				<reportElement x="111" y="0" width="100" height="13" uuid="91caecfe-8b1a-4e19-bfb2-52f2fa0e0de3"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{LOAN_CODE}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="211" y="0" width="135" height="13" uuid="e47f3b1e-b6b7-423f-9706-0e414a052e58"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{NAME1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="346" y="0" width="54" height="13" uuid="49e50776-a1f5-40b7-bc0a-7b72f8ec7d05"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{LN_CRITERIA}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement x="400" y="0" width="81" height="13" uuid="036b04d1-0373-4d76-985f-45f6fa50a0fa"/>
+				<box leftPadding="0" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{BALANCE}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement x="481" y="0" width="83" height="13" uuid="121df5fa-17fd-4766-990f-49344a34ce30"/>
+				<box leftPadding="0" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{OVERDUE}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement x="729" y="0" width="63" height="13" uuid="bf4d8f9f-69d2-413c-8c55-5661fb34810b"/>
+				<box leftPadding="0" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{INSTALLMENT}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="792" y="0" width="78" height="13" uuid="7d8cb279-ebe8-4eda-89e2-d2e0d2f2a2b4"/>
+				<box leftPadding="0" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{NO_OF_OD_AD}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="5" y="0" width="49" height="13" uuid="c09d47d3-fa3c-4033-a63f-bb733ef4bac3"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$V{V_SL}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement x="646" y="0" width="83" height="13" uuid="abf596cf-318d-4bbf-92e1-90778badc710"/>
+				<box leftPadding="0" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{RECOVERABLE}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="54" y="0" width="57" height="13" uuid="f7f504d5-9ecb-44d8-aba3-9dab830e757e"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{LOC_CODE}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement x="564" y="0" width="82" height="13" uuid="fb9f45c6-c748-42d1-b920-9bf683107d82"/>
+				<box rightPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{FALL_DUE}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement x="870" y="0" width="68" height="13" uuid="dfb6b7cd-b352-478e-9cb2-13d34c5d5a34"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{REPAY_DATE}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement x="938" y="0" width="72" height="13" uuid="a68d68f9-fe92-4b09-8f96-c0b66fe88075"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{EXP_DATE}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="17">
+			<textField>
+				<reportElement x="538" y="0" width="80" height="15" uuid="992a8181-03b9-4cd5-aa87-afacc354b5e9"/>
+				<textElement textAlignment="Right">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Page "+$V{PAGE_NUMBER}+" of"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement x="618" y="0" width="40" height="15" uuid="ba2b6ece-c593-4dc6-8b5a-e8a8b96ce855"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy h.mm a">
+				<reportElement x="407" y="0" width="104" height="15" uuid="2ed6ed78-f30e-4e78-a745-530321722384"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>

@@ -1,0 +1,634 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="TransactionBatchNumber" language="groovy" pageWidth="700" pageHeight="842" columnWidth="680" leftMargin="10" rightMargin="10" topMargin="10" bottomMargin="10" uuid="d46ded91-5598-4848-8e01-801c95fb9693">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="60"/>
+	<property name="ireport.y" value="94"/>
+	<parameter name="BRANCH_NAME" class="java.lang.String"/>
+	<parameter name="BRANCH_ADDRESS" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA["D:\\iReport\\PRMS\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="LOGO_PATH" class="java.lang.String"/>
+	<parameter name="M_LOGO" class="java.lang.String"/>
+	<parameter name="P_ENTITY_NUM" class="java.lang.String">
+		<defaultValueExpression><![CDATA["1"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="P_BRANCH" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="P_FromDate" class="java.lang.String"/>
+	<parameter name="P_ToDate" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select t.branch,
+       t.branch || ':' ||
+       (SELECT m.brn_name FROM prms_mbranch m where m.brn_code = t.branch) office_name,
+       TRAN_DATE,
+       GLCODE || ':' ||
+       (select l.glname from as_glcodelist l where l.glcode = t.GLCODE) glname,
+       DR_AMOUNT,
+       CR_AMOUNT,
+       BATCH_NO,
+       NARATION,
+
+       (SELECT decode(x.enty_by,
+                      '',
+                      '',
+                      x.enty_by || ':' ||
+                      (SELECT u.user_name
+                         FROM erp_user u
+                        where u.user_id = x.enty_by))
+          FROM as_transaction_list x
+         where x.orginated_branch = t.branch
+           and t.tran_date = x.tran_date
+           and t.batch_no = x.batch_no) PreparedBY,
+       (SELECT decode(x.auth_by,
+                      '',
+                      '',
+                      x.auth_by || ':' ||
+                      (SELECT u.user_name
+                         FROM erp_user u
+                        where u.user_id = x.auth_by))
+          FROM as_transaction_list x
+         where x.orginated_branch = t.branch
+           and t.tran_date = x.tran_date
+           and t.batch_no = x.batch_no) AuthBY,
+
+           (SELECT decode(x.check_by,
+                      '',
+                      '',
+                      x.check_by || ':' ||
+                      (SELECT u.user_name
+                         FROM erp_user u
+                        where u.user_id = x.check_by))
+          FROM as_transaction_list x
+         where x.orginated_branch = t.branch
+           and t.tran_date = x.tran_date
+           and t.batch_no = x.batch_no) CheckedBy,
+
+       decode(t.chq_number, 'N/A', '', '', '', t.chq_number) chq_number,
+       decode(t.chq_date, 'N/A', '', '', '', t.chq_date) chq_date,
+       decode(t.chq_reference, 'N/A', '', '', '', t.chq_reference) chq_reference,
+       (SELECT x.remarks
+          FROM as_transaction_list x
+         where x.orginated_branch = t.branch
+           and t.tran_date = x.tran_date
+           and t.batch_no = x.batch_no) remarks,
+       (SELECT decode(x.transaction_type,
+                      'V',
+                      'Voucher',
+                      'A',
+                      'Advice',
+                      'T',
+                      'Transfer',
+                      'B',
+                      'Budget',
+                      'Advice [Autopost: Salary]')
+          FROM as_transaction_list x
+         where x.orginated_branch = t.branch
+           and t.tran_date = x.tran_date
+           and t.batch_no = x.batch_no) TransactionType,
+           (SELECT decode(x.rej_by,
+                      '',
+                      '',
+                      'This Transaction is Rejected')
+          FROM as_transaction_list x
+         where x.orginated_branch = t.branch
+           and t.tran_date = x.tran_date
+           and t.batch_no = x.batch_no) RejectMessage,
+           TRAN_DATE||''||BATCH_NO Day_batch
+  from as_transaction t
+ where t.entity_num = 1
+   and t.branch = $P{P_BRANCH}
+   and t.tran_date between $P{P_FromDate} and $P{P_ToDate}
+    and (SELECT decode(x.rej_by,
+                      '',
+                      'Y',
+                      'R')
+          FROM as_transaction_list x
+         where x.orginated_branch = t.branch
+           and t.tran_date = x.tran_date
+           and t.batch_no = x.batch_no)='Y'
+order by TRAN_DATE,BATCH_NO,t.tran_sl]]>
+	</queryString>
+	<field name="BRANCH" class="java.lang.String"/>
+	<field name="OFFICE_NAME" class="java.lang.String"/>
+	<field name="TRAN_DATE" class="java.sql.Timestamp"/>
+	<field name="GLNAME" class="java.lang.String"/>
+	<field name="DR_AMOUNT" class="java.math.BigDecimal"/>
+	<field name="CR_AMOUNT" class="java.math.BigDecimal"/>
+	<field name="BATCH_NO" class="java.math.BigDecimal"/>
+	<field name="NARATION" class="java.lang.String"/>
+	<field name="PREPAREDBY" class="java.lang.String"/>
+	<field name="AUTHBY" class="java.lang.String"/>
+	<field name="CHECKEDBY" class="java.lang.String"/>
+	<field name="CHQ_NUMBER" class="java.lang.String"/>
+	<field name="CHQ_DATE" class="java.lang.String"/>
+	<field name="CHQ_REFERENCE" class="java.lang.String"/>
+	<field name="REMARKS" class="java.lang.String"/>
+	<field name="TRANSACTIONTYPE" class="java.lang.String"/>
+	<field name="REJECTMESSAGE" class="java.lang.String"/>
+	<field name="DAY_BATCH" class="java.lang.String"/>
+	<variable name="SerialNo" class="java.lang.Number">
+		<variableExpression><![CDATA[$V{SerialNo}+1]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="totalDr" class="java.lang.Double" calculation="Sum">
+		<variableExpression><![CDATA[$F{DR_AMOUNT}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="totalCr" class="java.lang.Double" calculation="Sum">
+		<variableExpression><![CDATA[$F{CR_AMOUNT}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<group name="DayBatch" isStartNewPage="true" isReprintHeaderOnEachPage="true" keepTogether="true">
+		<groupExpression><![CDATA[$F{DAY_BATCH}]]></groupExpression>
+		<groupHeader>
+			<band height="135">
+				<staticText>
+					<reportElement x="38" y="120" width="132" height="15" uuid="cf6622b5-3d6c-4014-b01d-434830518ea2"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.2"/>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.2"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.2"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[GL Head]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="521" y="120" width="80" height="15" uuid="73f4c06f-af85-4675-a023-fbb3497dfca4"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.2"/>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.2"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.2"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Debit Amount]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="601" y="120" width="79" height="15" uuid="92a8a8ed-1f13-4a9c-b9c0-10405d2a12af"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.2"/>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.2"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.2"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Credit Amount]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="120" width="38" height="15" uuid="294a04da-75a0-482d-81a8-bad3251ae865"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.2"/>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.2"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.2"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[SL No]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="336" y="120" width="56" height="15" uuid="843f1f12-f40a-4ccb-be1d-326dd71c386a"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.2"/>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.2"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.2"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[CHQ. No]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="392" y="120" width="53" height="15" uuid="34d269ee-cafb-476c-a562-ba175e22e93e"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.2"/>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.2"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.2"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[CHQ Date]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="445" y="120" width="76" height="15" uuid="4a57dec5-8368-4b9c-9b9b-034ab87469b1"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.2"/>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.2"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.2"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[CHQ. Ref.]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="170" y="120" width="166" height="15" uuid="4b4454c5-caa2-4a6e-9a7a-d62ebc594917"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.2"/>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.2"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.2"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Narration]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="521" y="105" width="80" height="15" forecolor="#000066" uuid="7b9f39ab-5b94-4586-bd08-d350c9505acc"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.2"/>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.2"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.2"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true" isItalic="false"/>
+					</textElement>
+					<text><![CDATA[Batch Number]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="601" y="105" width="79" height="15" forecolor="#006600" uuid="adc06237-5842-47a0-aee2-693490283c09"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.2"/>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.2"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.2"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true" isItalic="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{BATCH_NO}]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy">
+					<reportElement x="170" y="105" width="166" height="15" forecolor="#006600" uuid="004674ff-1926-4ff0-b50a-876a873e008e"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.2"/>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.2"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.2"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true" isItalic="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{TRAN_DATE}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="0" y="105" width="170" height="15" forecolor="#000066" uuid="b777b368-4695-449c-ac06-4b233b2dd160"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.2"/>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.2"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.2"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true" isItalic="false"/>
+					</textElement>
+					<text><![CDATA[Transaction Date]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="445" y="105" width="76" height="15" forecolor="#006600" uuid="9dc02c8c-0145-4466-b74a-7f1a845d88af"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.2"/>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.2"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.2"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true" isItalic="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{TRANSACTIONTYPE}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="336" y="105" width="109" height="15" forecolor="#000066" uuid="1b4cccc2-dca2-4e1c-b2f6-21bf4ef05300"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.2"/>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.2"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.2"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true" isItalic="false"/>
+					</textElement>
+					<text><![CDATA[Transaction Type]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="9" y="80" width="618" height="15" forecolor="#000066" uuid="e7eee94f-65b4-424c-aa16-0142b14cde7b"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true" isItalic="false" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Voucher]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement x="7" y="80" width="150" height="15" forecolor="#CC0000" uuid="164784d1-bbf7-4aea-a959-60175a3caf3a"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{REJECTMESSAGE}]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy h.mm a">
+					<reportElement x="573" y="80" width="100" height="15" uuid="4d633d31-77ff-44c1-bba9-4d63de446a66"/>
+					<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+				</textField>
+				<subreport>
+					<reportElement x="21" y="0" width="652" height="75" uuid="b150a093-60cc-42e9-b075-fad8c9081b05"/>
+					<subreportParameter name="BRANCH_NAME">
+						<subreportParameterExpression><![CDATA[$P{BRANCH_NAME}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="SUBREPORT_DIR">
+						<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="P_BRANCH">
+						<subreportParameterExpression><![CDATA[$P{P_BRANCH}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="M_LOGO">
+						<subreportParameterExpression><![CDATA[$P{M_LOGO}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="BRANCH_ADDRESS">
+						<subreportParameterExpression><![CDATA[$P{BRANCH_ADDRESS}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="LOGO_PATH">
+						<subreportParameterExpression><![CDATA[$P{LOGO_PATH}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Header_Portrait.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="188">
+				<staticText>
+					<reportElement x="0" y="0" width="521" height="20" uuid="d8407079-0a3e-4ca2-9937-55f9088c210a"/>
+					<box>
+						<pen lineWidth="0.2"/>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.2"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.2"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true" isItalic="false"/>
+					</textElement>
+					<text><![CDATA[Batch Total Amount]]></text>
+				</staticText>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="521" y="0" width="80" height="20" uuid="00f515d3-2356-4e91-9261-776cb633012c"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.2"/>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.2"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.2"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalDr}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="601" y="0" width="79" height="20" uuid="128ea416-e16d-4136-b003-d2608255098c"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.2"/>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.2"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.2"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalCr}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement stretchType="RelativeToTallestObject" x="90" y="22" width="590" height="89" isPrintWhenDetailOverflows="true" uuid="9b76bc6a-7d4e-4d3e-9914-5fb69794cdfd"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.2"/>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.2"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.2"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true" isItalic="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{REMARKS}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement stretchType="RelativeToTallestObject" x="0" y="22" width="90" height="89" isPrintWhenDetailOverflows="true" uuid="2c50aec3-7c5c-4858-ab57-2af106ac186c"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.2"/>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.2"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.2"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true" isItalic="false"/>
+					</textElement>
+					<text><![CDATA[Remarks]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="2" y="154" width="208" height="20" forecolor="#660066" uuid="1673269f-7d47-4be1-b883-3ca9d5006766"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle"/>
+					<textFieldExpression><![CDATA[$F{PREPAREDBY}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="483" y="154" width="190" height="20" forecolor="#660066" uuid="4c0ca8c6-e9b8-42fd-84d9-8b28e06fe0b1"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle"/>
+					<textFieldExpression><![CDATA[$F{AUTHBY}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="2" y="134" width="208" height="20" forecolor="#660066" uuid="2c71b783-a0ad-48ae-b308-4dd2142ff5ce"/>
+					<box>
+						<bottomPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Prepared By]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="483" y="134" width="190" height="20" forecolor="#660066" uuid="f96ad8a3-9f56-4f8e-8580-83ac6fa93555"/>
+					<box>
+						<bottomPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Authorized By]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="258" y="134" width="190" height="20" forecolor="#660066" uuid="ac62199d-0e18-4fdc-94f6-2634feef49ae"/>
+					<box>
+						<bottomPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Checked By]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement x="258" y="154" width="190" height="20" forecolor="#660066" uuid="e22f4263-e002-4119-b0df-1dcdec6f7043"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle"/>
+					<textFieldExpression><![CDATA[$F{CHECKEDBY}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="15" splitType="Prevent">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="38" y="0" width="132" height="15" uuid="5c61700c-92ef-45b8-98eb-4917071020fd"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.2"/>
+					<topPen lineWidth="0.2"/>
+					<leftPen lineWidth="0.2"/>
+					<bottomPen lineWidth="0.2"/>
+					<rightPen lineWidth="0.2"/>
+				</box>
+				<textElement verticalAlignment="Top"/>
+				<textFieldExpression><![CDATA[$F{GLNAME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="521" y="0" width="80" height="15" uuid="253b718e-7637-40b8-a7cb-a69cc115f2a9"/>
+				<box rightPadding="2">
+					<pen lineWidth="0.2"/>
+					<topPen lineWidth="0.2"/>
+					<leftPen lineWidth="0.2"/>
+					<bottomPen lineWidth="0.2"/>
+					<rightPen lineWidth="0.2"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Top"/>
+				<textFieldExpression><![CDATA[$F{DR_AMOUNT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="601" y="0" width="79" height="15" uuid="f2f40c10-c4c5-4c42-8888-6620b84e9455"/>
+				<box rightPadding="2">
+					<pen lineWidth="0.2"/>
+					<topPen lineWidth="0.2"/>
+					<leftPen lineWidth="0.2"/>
+					<bottomPen lineWidth="0.2"/>
+					<rightPen lineWidth="0.2"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{CR_AMOUNT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="0" y="0" width="38" height="15" uuid="9a0fa056-ebb9-4765-be81-10a0c6dcf64a"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.2"/>
+					<topPen lineWidth="0.2"/>
+					<leftPen lineWidth="0.2"/>
+					<bottomPen lineWidth="0.2"/>
+					<rightPen lineWidth="0.2"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Top"/>
+				<textFieldExpression><![CDATA[$V{SerialNo}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="170" y="0" width="166" height="15" uuid="a1115ca4-f20a-4935-8d0e-3435929b84cb"/>
+				<box leftPadding="2" rightPadding="1">
+					<pen lineWidth="0.2"/>
+					<topPen lineWidth="0.2"/>
+					<leftPen lineWidth="0.2"/>
+					<bottomPen lineWidth="0.2"/>
+					<rightPen lineWidth="0.2"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NARATION}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="336" y="0" width="56" height="15" uuid="9cfd53ed-a59b-42a4-871c-c5ad07d1b897"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.2"/>
+					<topPen lineWidth="0.2"/>
+					<leftPen lineWidth="0.2"/>
+					<bottomPen lineWidth="0.2"/>
+					<rightPen lineWidth="0.2"/>
+				</box>
+				<textElement verticalAlignment="Top"/>
+				<textFieldExpression><![CDATA[$F{CHQ_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="392" y="0" width="53" height="15" uuid="847671a5-f2e6-4d44-8480-8cb557ccb694"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.2"/>
+					<topPen lineWidth="0.2"/>
+					<leftPen lineWidth="0.2"/>
+					<bottomPen lineWidth="0.2"/>
+					<rightPen lineWidth="0.2"/>
+				</box>
+				<textElement verticalAlignment="Top"/>
+				<textFieldExpression><![CDATA[$F{CHQ_DATE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="445" y="0" width="76" height="15" uuid="bc5d6798-9e88-49cd-a824-9c1a68b2ff10"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.2"/>
+					<topPen lineWidth="0.2"/>
+					<leftPen lineWidth="0.2"/>
+					<bottomPen lineWidth="0.2"/>
+					<rightPen lineWidth="0.2"/>
+				</box>
+				<textElement verticalAlignment="Top"/>
+				<textFieldExpression><![CDATA[$F{CHQ_REFERENCE}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="16">
+			<textField>
+				<reportElement x="272" y="0" width="80" height="15" uuid="c3da3840-18ba-47b4-a981-a31ae861d187"/>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA["Page "+$V{PAGE_NUMBER}+" of"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement x="352" y="0" width="40" height="15" uuid="d30d995e-4f89-437f-85b0-bd48c6c766c9"/>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="7"/>
+	</summary>
+</jasperReport>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Context>
+	<Resource name="jdbc/bhbfc_office" 
+	auth="Container"
+	 type="javax.sql.DataSource" 
+	driverClassName="oracle.jdbc.OracleDriver" 
+	url="jdbc:oracle:thin:@(description= (retry_count=20)(retry_delay=3)(address=(protocol=tcps)(port=1521)(host=adb.ap-dcc-gazipur-1.oraclecloud15.com))(connect_data=(service_name=g4e8dbab2d16a7e_bhbfcdb1_high.adb.oraclecloud.com))(security=(ssl_server_dn_match=yes)))" 
+	username="bhbfc_prod" 
+	password="Bhbfc_202415" 
+	
+	maxWaitMillis="-1" />
+	
+	
+	
+<Resource name="tomcat/UCP_atp" auth="Container"
+   factory="oracle.ucp.jdbc.PoolDataSourceImpl"
+   type="oracle.ucp.jdbc.PoolDataSource"
+   description="UCP Pool in Tomcat"
+   connectionFactoryClassName="oracle.jdbc.pool.OracleDataSource"
+   minPoolSize="10"
+   maxPoolSize="300"
+   initialPoolSize="10"
+   user="bhbfc_prod"
+   password="Bhbfc_202415"
+   url="jdbc:oracle:thin:@(description= (retry_count=20)(retry_delay=3)(address=(protocol=tcps)(port=1521)(host=adb.ap-dcc-gazipur-1.oraclecloud15.com))(connect_data=(service_name=g4e8dbab2d16a7e_bhbfcdb1_high.adb.oraclecloud.com))(security=(ssl_server_dn_match=no)))"
+ />
+	
+	
+</Context>
+
+
+
+
+

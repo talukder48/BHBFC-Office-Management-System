@@ -1,0 +1,715 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Std_Resheduled_EMI" language="groovy" pageWidth="650" pageHeight="842" columnWidth="610" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="d59ef34e-e98e-4974-be77-fc9e58655de2">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="p_prin_bal" class="java.lang.String"/>
+	<parameter name="p_int_bal" class="java.lang.String"/>
+	<parameter name="p_int_rate" class="java.lang.String"/>
+	<parameter name="p_Reschedule_date" class="java.lang.String"/>
+	<parameter name="p_BranchCode" class="java.lang.String"/>
+	<parameter name="p_LoanAC" class="java.lang.String"/>
+	<parameter name="BRANCH_NAME" class="java.lang.String"/>
+	<parameter name="BRANCH_ADDRESS" class="java.lang.String"/>
+	<parameter name="LOGO_PATH" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="M_LOGO" class="java.lang.String"/>
+	<parameter name="p_TimeExtension" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select  LOC_CODE ||(select '('||m.brn_name||')' from prms_mbranch m where m.brn_code=LOC_CODE) LOC_CODE ,
+decode(substr(LOAN_CODE, 13, 1), '1', 'Nagarbondhu','2','Probashbondhu','3','Pallima','4','Abason Unnoyon','5','Abason Meramot','6','Flat Registration Reen','7','Krishok Abasan Reen','9','Housing Equipment Loan','0','Zero Equity House Loan') ||
+       decode(substr(LOAN_CODE, 1, 1),
+              '1',
+              '(Single)',
+              '2',
+              '(Group)',
+              '3',
+              '(Flat)')Product,
+       LOAN_CODE,
+       BORROWER_NAME,
+       SANC_AMT,
+       EMI_AMT,
+       LOAN_PERIOD,
+       PRINCIPAL_BAL,
+       INTEREST_BAL,
+       RATE_OF_INTEREST,
+       REMAININGPERIOD,
+       OVERDUE_INTPERIOD_TE,
+       EMI_AMT_TE,
+       EMI_AMT_NORMAL,
+       GAP_EMI_TE_NORMAL,
+       EXPIRY_DATE,
+       REPAYMENT_DATE,
+       RESH_DATE,
+       RESHEDULE_EMI
+  from table(pkg_engineering.fn_std_Anortization_equation($P{p_BranchCode},
+                                                          $P{p_LoanAC},
+                                                          $P{p_prin_bal},
+                                                          $P{p_int_bal},
+                                                          $P{p_int_rate},
+                                                          $P{p_Reschedule_date},$P{p_TimeExtension}))]]>
+	</queryString>
+	<field name="LOC_CODE" class="java.lang.String"/>
+	<field name="PRODUCT" class="java.lang.String"/>
+	<field name="LOAN_CODE" class="java.lang.String"/>
+	<field name="BORROWER_NAME" class="java.lang.String"/>
+	<field name="SANC_AMT" class="java.math.BigDecimal"/>
+	<field name="EMI_AMT" class="java.math.BigDecimal"/>
+	<field name="LOAN_PERIOD" class="java.math.BigDecimal"/>
+	<field name="PRINCIPAL_BAL" class="java.math.BigDecimal"/>
+	<field name="INTEREST_BAL" class="java.math.BigDecimal"/>
+	<field name="RATE_OF_INTEREST" class="java.math.BigDecimal"/>
+	<field name="REMAININGPERIOD" class="java.math.BigDecimal"/>
+	<field name="OVERDUE_INTPERIOD_TE" class="java.math.BigDecimal"/>
+	<field name="EMI_AMT_TE" class="java.math.BigDecimal"/>
+	<field name="EMI_AMT_NORMAL" class="java.math.BigDecimal"/>
+	<field name="GAP_EMI_TE_NORMAL" class="java.math.BigDecimal"/>
+	<field name="EXPIRY_DATE" class="java.sql.Timestamp"/>
+	<field name="REPAYMENT_DATE" class="java.sql.Timestamp"/>
+	<field name="RESH_DATE" class="java.sql.Timestamp"/>
+	<field name="RESHEDULE_EMI" class="java.math.BigDecimal"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="105" splitType="Stretch">
+			<staticText>
+				<reportElement x="11" y="67" width="590" height="17" forecolor="#006666" uuid="fa956e00-74ef-4eb4-aafc-7c3127b0b2c4"/>
+				<box>
+					<bottomPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Calculation of Standared EMI Loan A/C Reschedule]]></text>
+			</staticText>
+			<subreport>
+				<reportElement x="11" y="0" width="590" height="67" uuid="2e22c54a-2d0e-4b9f-bdb1-7197cf18bf5f"/>
+				<subreportParameter name="SUBREPORT_DIR">
+					<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="BRANCH_NAME">
+					<subreportParameterExpression><![CDATA[$P{BRANCH_NAME}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="M_LOGO">
+					<subreportParameterExpression><![CDATA[$P{M_LOGO}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="BRANCH_ADDRESS">
+					<subreportParameterExpression><![CDATA[$P{BRANCH_ADDRESS}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="LOGO_PATH">
+					<subreportParameterExpression><![CDATA[$P{LOGO_PATH}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Header_Portrait.jasper"]]></subreportExpression>
+			</subreport>
+			<textField pattern="dd/MM/yyyy h.mm a">
+				<reportElement x="473" y="84" width="128" height="20" uuid="0d723840-b350-4266-948c-7df4dd5e7fc2"/>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="11" y="84" width="590" height="17" forecolor="#006666" uuid="2a67a211-3166-4886-bb21-5961b4635a1d"/>
+				<box>
+					<bottomPen lineWidth="0.0"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[(For Official Use Only)]]></text>
+			</staticText>
+		</band>
+	</title>
+	<detail>
+		<band height="445" splitType="Stretch">
+			<staticText>
+				<reportElement x="102" y="179" width="300" height="15" uuid="0373dae6-4ae6-484f-8e0c-6984e819a98d"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Principal Balance(After Adjustment of Down Payment)]]></text>
+			</staticText>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement x="402" y="179" width="100" height="15" uuid="badf27e3-8059-4776-8a30-07e494ff160c"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PRINCIPAL_BAL}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="102" y="194" width="300" height="15" uuid="0837d11f-4c37-4e60-b462-fabb037815d0"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Interest Balance(After Adjustment of Down Payment)]]></text>
+			</staticText>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement x="402" y="194" width="100" height="15" uuid="9e57b510-0a80-484e-a216-ed4373718975"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{INTEREST_BAL}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="102" y="132" width="100" height="15" uuid="bae678a3-bbd0-4ac8-9fe6-fff4efcfa5cc"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Rate of Interest]]></text>
+			</staticText>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement x="202" y="132" width="300" height="15" uuid="52343d28-dae0-4e7c-a0a0-3df6d99e98fc"/>
+				<box leftPadding="3" rightPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{RATE_OF_INTEREST}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="102" y="294" width="300" height="15" forecolor="#0000CC" uuid="82dc0cb8-7163-47ed-924e-f83fcb52efbc"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Remaining Period (month)]]></text>
+			</staticText>
+			<textField pattern="#,##0;-#,##0">
+				<reportElement x="402" y="294" width="100" height="15" forecolor="#0000CC" uuid="88b79feb-5026-49b1-a278-8e31afcb41e3"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{REMAININGPERIOD}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="102" y="309" width="300" height="15" forecolor="#660066" uuid="0913aeec-92cc-4fcd-a0f3-df33f72d30f4"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Overdue Interest Repayment Period(Trial & Error Basis)]]></text>
+			</staticText>
+			<textField pattern="#,##0;-#,##0">
+				<reportElement x="402" y="309" width="100" height="15" forecolor="#660066" uuid="d30c0a50-0795-4ab1-bfa2-64298dca10ce"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{OVERDUE_INTPERIOD_TE}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="102" y="324" width="300" height="15" forecolor="#660066" uuid="ab0a832a-f2c1-4749-bd80-a812253bc7a8"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Overdue Interest EMI Amount(Trial & Error Basis)]]></text>
+			</staticText>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement x="402" y="324" width="100" height="15" forecolor="#660066" uuid="e8e30e0b-fed9-4b5a-9b44-9a889fb39edc"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{EMI_AMT_TE}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="102" y="339" width="300" height="15" forecolor="#660066" uuid="1cbda13c-a008-4a72-83c0-b71fd176adcc"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[EMI Amount During Principal Repayment Period]]></text>
+			</staticText>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement x="402" y="339" width="100" height="15" forecolor="#660066" uuid="3fb5d4ca-22e5-4407-91d5-f91a831ef121"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{EMI_AMT_NORMAL}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="102" y="354" width="300" height="15" forecolor="#009900" uuid="17c5f249-5794-4c11-9ddf-b1d26c867354"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Balancing(Should be Minimum Positive value)]]></text>
+			</staticText>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement x="402" y="354" width="100" height="15" forecolor="#009900" uuid="61d80626-de4e-4081-be63-f975060c7da8"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{GAP_EMI_TE_NORMAL}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="402" y="224" width="100" height="15" uuid="8b74689b-5de1-432a-ae73-05edb1c47746"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{EXPIRY_DATE}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="102" y="224" width="300" height="15" uuid="a18aa895-571f-493f-acf4-84a2fd3ce7b3"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Expiry Date]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="402" y="209" width="100" height="15" uuid="47bfbae6-f162-49f3-86f4-3f405dfd60c0"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{REPAYMENT_DATE}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="102" y="209" width="300" height="15" uuid="7ef7dea1-e9a6-4105-9aef-77a848d84168"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Repayment Started Date]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="402" y="239" width="100" height="15" uuid="207d3a0c-8ab6-478b-b7ca-239a00d59bb4"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{RESH_DATE}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="102" y="239" width="300" height="15" uuid="c982ce27-db14-47ec-81a8-963660b134c9"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Rescheduled EMI Started Date]]></text>
+			</staticText>
+			<line>
+				<reportElement x="167" y="278" width="278" height="1" uuid="d73cbd8a-d0e8-4883-a6cd-24e628098170"/>
+			</line>
+			<line>
+				<reportElement x="167" y="280" width="278" height="1" uuid="defde2b1-52a6-4c67-b019-e40673b673a0"/>
+			</line>
+			<staticText>
+				<reportElement x="102" y="260" width="400" height="15" uuid="22c2c85b-5f8b-4801-966b-2f0bcaadb7bc"/>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Reshedule EMI Amount]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="102" y="376" width="400" height="15" uuid="c2b33477-e61d-4710-8359-1757ad6ea425"/>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[SUMMARY]]></text>
+			</staticText>
+			<line>
+				<reportElement x="135" y="393" width="310" height="1" uuid="e55e504a-7dbd-4b74-92ee-7b0e1f4772f5"/>
+			</line>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="321" y="401" width="124" height="15" uuid="f8e46832-3f5e-4179-926f-1200947505b8"/>
+				<box rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{RESHEDULE_EMI}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="135" y="401" width="186" height="15" uuid="f0bae83a-48f9-46b3-93d2-366ce0a83f6c"/>
+				<box leftPadding="5">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Final Rescheduled EMI Amount]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="102" y="42" width="100" height="15" uuid="1aa48686-109a-4afe-a79c-75a307dc6106"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Loan A/C]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="202" y="42" width="300" height="15" uuid="cd36fc0e-604a-42eb-b685-cae52167e413"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{LOAN_CODE}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="102" y="57" width="100" height="15" uuid="0426a853-f808-47d7-86b5-e41f7147c0d5"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Borrower Name]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="202" y="57" width="300" height="15" uuid="24a2de8d-17b0-4d8c-a661-19c0a33e690d"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BORROWER_NAME}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="102" y="87" width="100" height="15" uuid="b34a951d-d2fe-48ac-8f7c-81d482ac741c"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Sanc. Amount]]></text>
+			</staticText>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement x="202" y="87" width="300" height="15" uuid="65d7f675-a800-42f2-8166-4362cea98b02"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SANC_AMT}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="102" y="102" width="100" height="15" uuid="7cad1a8e-603e-4968-a7b7-0cf2e07703ff"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[EMI Amount]]></text>
+			</staticText>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement x="202" y="102" width="300" height="15" uuid="2c7bc6f7-44a7-4ccb-a5ae-d98f44e07717"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{EMI_AMT}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="102" y="117" width="100" height="15" uuid="1439032a-9a5e-4b65-b2ad-ad44713f80ba"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Loan Period(month)]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="202" y="117" width="300" height="15" uuid="0ae2838b-030f-4179-af35-4bb42cd740ed"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{LOAN_PERIOD}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="102" y="72" width="100" height="15" uuid="61b78fb5-c19f-4fa8-be09-6a54b2c1bbcd"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Product]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="202" y="72" width="300" height="15" uuid="85b8cec4-38a2-48f3-9b03-5d4dd357f300"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PRODUCT}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="102" y="27" width="100" height="15" uuid="8002d684-c52c-4684-93d3-2eefe3bdda86"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Office Code]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="202" y="27" width="300" height="15" uuid="b12b9470-2c54-4452-8b8f-f7d7476bef07"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{LOC_CODE}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="102" y="150" width="400" height="17" forecolor="#003333" uuid="4ee869cd-868d-4121-9b67-a8c86a182261"/>
+				<box>
+					<bottomPen lineWidth="0.0"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Calculation For Reshedule EMI Amount]]></text>
+			</staticText>
+			<line>
+				<reportElement x="167" y="169" width="278" height="1" uuid="a4650da4-9411-478d-b8c8-d3a1e77b25e0"/>
+			</line>
+			<line>
+				<reportElement x="167" y="171" width="278" height="1" uuid="205f4a6f-37b3-4783-9759-1ad9e8affbbd"/>
+			</line>
+			<staticText>
+				<reportElement x="102" y="2" width="400" height="17" forecolor="#003333" uuid="bc9d6d78-9a99-493e-98f4-f5c107fa4de0"/>
+				<box>
+					<bottomPen lineWidth="0.0"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Loan Account Information]]></text>
+			</staticText>
+			<line>
+				<reportElement x="157" y="19" width="278" height="1" uuid="1fcf8e6c-316a-4c29-8a84-903a145da69c"/>
+			</line>
+			<line>
+				<reportElement x="157" y="21" width="278" height="1" uuid="62442b00-6ecd-42a1-b440-1694e805f1f3"/>
+			</line>
+		</band>
+	</detail>
+</jasperReport>

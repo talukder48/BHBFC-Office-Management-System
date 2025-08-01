@@ -1,0 +1,820 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="InterestIncome" language="groovy" pageWidth="1350" pageHeight="595" orientation="Landscape" columnWidth="1310" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="23da0ea0-5573-4884-b233-6ae0208b601a">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="118"/>
+	<parameter name="BRANCH_NAME" class="java.lang.String"/>
+	<parameter name="BRANCH_ADDRESS" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA["D:\\iReport\\PRMS\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="LOGO_PATH" class="java.lang.String"/>
+	<parameter name="M_LOGO" class="java.lang.String"/>
+	<parameter name="P_ENTITY_NUM" class="java.lang.String">
+		<defaultValueExpression><![CDATA["1"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="p_status" class="java.lang.String"/>
+	<parameter name="P_fin_year" class="java.lang.String"/>
+	<parameter name="p_branch" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select LOC_CODE,
+       (select b.brn_name from prms_mbranch b where b.brn_code=LOC_CODE)branch_name,
+       PRODUCT_DESC,
+       PRODUCT,
+       PTYPE,
+       OBSI_PREV_UC,
+       INT_CHG_UC,
+       OBSI_CURR_UC,
+       OBSI_PREV_UC + INT_CHG_UC - OBSI_CURR_UC  Interest_Income_UC,
+       INTSUSPENSE_DEF_PREV,
+       INTSUSPENSE_REC_PREV,
+       INT_CHG_CL,
+       INTSUSPENSE_DEF_CURR,
+       INTSUSPENSE_REC_CURR,
+       INTSUSPENSE_DEF_PREV + INTSUSPENSE_REC_PREV + INT_CHG_CL -
+       INTSUSPENSE_DEF_CURR - INTSUSPENSE_REC_CURR + Voucher_income Interest_Income_CL,Voucher_income,
+       OBSI_PREV_UC + INT_CHG_UC - OBSI_CURR_UC  +
+       INTSUSPENSE_DEF_PREV + INTSUSPENSE_REC_PREV + INT_CHG_CL -
+       INTSUSPENSE_DEF_CURR - INTSUSPENSE_REC_CURR + Voucher_income TOtal_Income_CL
+  from table(pkg_cfs_report.fn_InterestIncome_break_down($P{p_branch},$P{P_fin_year},$P{p_status}))order by LOC_CODE,PRODUCT,PTYPE]]>
+	</queryString>
+	<field name="LOC_CODE" class="java.lang.String"/>
+	<field name="BRANCH_NAME" class="java.lang.String"/>
+	<field name="PRODUCT_DESC" class="java.lang.String"/>
+	<field name="PRODUCT" class="java.lang.String"/>
+	<field name="PTYPE" class="java.lang.String"/>
+	<field name="OBSI_PREV_UC" class="java.math.BigDecimal"/>
+	<field name="INT_CHG_UC" class="java.math.BigDecimal"/>
+	<field name="OBSI_CURR_UC" class="java.math.BigDecimal"/>
+	<field name="INTEREST_INCOME_UC" class="java.math.BigDecimal"/>
+	<field name="INTSUSPENSE_DEF_PREV" class="java.math.BigDecimal"/>
+	<field name="INTSUSPENSE_REC_PREV" class="java.math.BigDecimal"/>
+	<field name="INT_CHG_CL" class="java.math.BigDecimal"/>
+	<field name="INTSUSPENSE_DEF_CURR" class="java.math.BigDecimal"/>
+	<field name="INTSUSPENSE_REC_CURR" class="java.math.BigDecimal"/>
+	<field name="INTEREST_INCOME_CL" class="java.math.BigDecimal"/>
+	<field name="VOUCHER_INCOME" class="java.math.BigDecimal"/>
+	<field name="TOTAL_INCOME_CL" class="java.math.BigDecimal"/>
+	<variable name="v_sl" class="java.lang.Number" resetType="Group" resetGroup="Office">
+		<variableExpression><![CDATA[$V{v_sl}+1]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_total_int_income" class="java.lang.Double" resetType="Group" resetGroup="Office" calculation="Sum">
+		<variableExpression><![CDATA[$F{TOTAL_INCOME_CL}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_voucher_adj" class="java.lang.Double" resetType="Group" resetGroup="Office" calculation="Sum">
+		<variableExpression><![CDATA[$F{VOUCHER_INCOME}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_total_cl_int_chg" class="java.lang.Double" resetType="Group" resetGroup="Office" calculation="Sum">
+		<variableExpression><![CDATA[$F{INTEREST_INCOME_CL}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_int_sus_rec" class="java.lang.Double" resetType="Group" resetGroup="Office" calculation="Sum">
+		<variableExpression><![CDATA[$F{INTSUSPENSE_REC_CURR}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_int_sus_def" class="java.lang.Double" resetType="Group" resetGroup="Office" calculation="Sum">
+		<variableExpression><![CDATA[$F{INTSUSPENSE_DEF_CURR}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_int_cl_chg" class="java.lang.Double" resetType="Group" resetGroup="Office" calculation="Sum">
+		<variableExpression><![CDATA[$F{INTEREST_INCOME_CL}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_int_sus_rec_prev" class="java.lang.Double" resetType="Group" resetGroup="Office" calculation="Sum">
+		<variableExpression><![CDATA[$F{INTSUSPENSE_REC_PREV}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_int_sus_def_prev" class="java.lang.Double" resetType="Group" resetGroup="Office" calculation="Sum">
+		<variableExpression><![CDATA[$F{INTSUSPENSE_DEF_PREV}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_tota_uc_int_chg" class="java.lang.Double" resetType="Group" resetGroup="Office" calculation="Sum">
+		<variableExpression><![CDATA[$F{INTEREST_INCOME_UC}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_obsi_current" class="java.lang.Double" resetType="Group" resetGroup="Office" calculation="Sum">
+		<variableExpression><![CDATA[$F{OBSI_CURR_UC}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_uc_int_chg" class="java.lang.Double" resetType="Group" resetGroup="Office" calculation="Sum">
+		<variableExpression><![CDATA[$F{INT_CHG_UC}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_obsi_prev" class="java.lang.Double" resetType="Group" resetGroup="Office" calculation="Sum">
+		<variableExpression><![CDATA[$F{OBSI_PREV_UC}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="INT_CHG_CL_1" class="java.math.BigDecimal" resetType="Group" resetGroup="Office" calculation="Sum">
+		<variableExpression><![CDATA[$F{INT_CHG_CL}]]></variableExpression>
+	</variable>
+	<group name="Office" isStartNewPage="true" isReprintHeaderOnEachPage="true" keepTogether="true">
+		<groupExpression><![CDATA[$F{LOC_CODE}]]></groupExpression>
+		<groupHeader>
+			<band height="87">
+				<staticText>
+					<reportElement x="50" y="37" width="113" height="50" uuid="1d31115e-01ea-4b1e-b344-25ea920ebd19"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Product Description]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="163" y="51" width="83" height="36" uuid="ebd8b12a-63ca-40e2-9344-b55378b5354d"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[OBSI (Previous)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="246" y="51" width="75" height="36" uuid="09c64fce-269b-4b68-ad98-287a7da1d6c6"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Interest Charged ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="321" y="51" width="87" height="36" uuid="64855ee2-c2dd-40c4-8eca-664b990fbcc3"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[OBSI(Current)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="408" y="51" width="93" height="36" uuid="5bfb6195-efee-48d8-8c35-4f42893dbeee"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Total Interest for  This FY]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="501" y="67" width="100" height="20" uuid="e78de6eb-2fe2-4cba-b11c-901d7ea1f79c"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Deferred]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="601" y="67" width="100" height="20" uuid="0719c932-4692-48a7-a6da-5fae3a5d44ac"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Recoverable]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="701" y="51" width="100" height="36" uuid="174b6e1c-a079-4a50-aaf0-92ef9c4c5c8b"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Interest Charged]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="801" y="67" width="100" height="20" uuid="43c2f5e9-d7d9-4ae1-ae79-70c9461b14fc"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Deferred]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="901" y="67" width="100" height="20" uuid="d6211325-0829-4e24-80b6-624b9d2346c5"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Recoverable]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1001" y="51" width="100" height="36" uuid="8cc2eacb-525a-408d-911b-0aaf269506b2"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Total Interest Income]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1101" y="37" width="100" height="50" uuid="54f88b76-769d-4167-8f23-afd7416ab8e4"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Voucher Adjustment(+/-)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="163" y="37" width="338" height="14" uuid="0a05a91f-708c-4a65-bc15-1477c662cfb4"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Un-Classified]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="501" y="37" width="600" height="14" uuid="ef358741-6982-4a6b-a098-0bfe60edca61"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Classified]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1201" y="37" width="100" height="50" uuid="5f9be2f4-254e-46ba-8370-f3a888c21787"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Total Interest Income as on FY]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="501" y="51" width="200" height="16" uuid="9cbcdd09-a499-4ee3-8e72-f29c997a0a42"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Interest Suspense (Previous)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="801" y="51" width="200" height="16" uuid="5f2d7ce1-9085-4eff-bc73-84de22bb8368"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Interest Suspense (Current)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="37" width="50" height="50" uuid="82e34ec9-1e35-4684-9593-4931ed81fc02"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[SL No]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="0" y="21" width="404" height="14" uuid="31c3942d-f957-4543-8c03-92350380ef05"/>
+					<box leftPadding="10"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{BRANCH_NAME}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="0" y="4" width="1301" height="15" uuid="88168a8d-effe-4f99-8a3c-b5a52976239f"/>
+					<box leftPadding="10">
+						<topPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{LOC_CODE}]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy h.mm a">
+					<reportElement x="1164" y="20" width="137" height="14" uuid="511c9ffb-6695-410a-a959-9d7613afed88"/>
+					<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="21">
+				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+					<reportElement x="501" y="0" width="100" height="13" uuid="fecfc0d2-d940-4177-a49d-01f0498cdaba"/>
+					<box leftPadding="3" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_int_sus_def_prev}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+					<reportElement x="1101" y="0" width="100" height="13" uuid="318cb4a4-c73f-4f0f-9c3e-6affea0a6b3c"/>
+					<box leftPadding="3" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_voucher_adj}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+					<reportElement x="246" y="0" width="75" height="13" uuid="c9aa98c7-d2ff-4a42-b5c8-32544d7d6f81"/>
+					<box leftPadding="3" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_uc_int_chg}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+					<reportElement x="408" y="0" width="93" height="13" uuid="14968333-7369-48e7-a77d-fe517b5500d3"/>
+					<box leftPadding="3" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_tota_uc_int_chg}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+					<reportElement x="801" y="0" width="100" height="13" uuid="0b906735-c37a-4dbd-9b63-3e4013f4cf9b"/>
+					<box leftPadding="3" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_int_sus_def}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+					<reportElement x="601" y="0" width="100" height="13" uuid="b1b7c326-6b10-4664-a1bd-645e0e5164c6"/>
+					<box leftPadding="3" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_int_sus_rec_prev}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+					<reportElement x="321" y="0" width="87" height="13" uuid="cb34d0e2-91ef-45c5-b33c-67678b3abc81"/>
+					<box leftPadding="3" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_obsi_current}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+					<reportElement x="1001" y="0" width="100" height="13" uuid="79d62167-8a1b-4034-a6fa-49ddf893252c"/>
+					<box leftPadding="3" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_total_cl_int_chg}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+					<reportElement x="901" y="0" width="100" height="13" uuid="3dfeb108-3b0d-4805-86e8-9155163c9c67"/>
+					<box leftPadding="3" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_int_sus_rec}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+					<reportElement x="1201" y="0" width="100" height="13" uuid="a285c8f8-1c52-4329-91d5-6275f332e164"/>
+					<box leftPadding="3" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_total_int_income}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+					<reportElement x="163" y="0" width="83" height="13" uuid="977d2f86-00d3-4d54-89b2-c0576aabba97"/>
+					<box leftPadding="3" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_obsi_prev}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="0" y="0" width="163" height="13" uuid="a0d3d1b2-6300-47e3-94c2-54243d7adef7"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Total]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="701" y="0" width="100" height="13" uuid="e02e1022-d6b9-4310-bbdf-90c25ecb0658"/>
+					<box leftPadding="3" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{INT_CHG_CL_1}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="100" splitType="Stretch">
+			<subreport>
+				<reportElement x="254" y="0" width="829" height="75" uuid="510f7260-781b-47e2-91f3-7493581b78c8"/>
+				<subreportParameter name="SUBREPORT_DIR">
+					<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="BRANCH_NAME">
+					<subreportParameterExpression><![CDATA[$P{BRANCH_NAME}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="M_LOGO">
+					<subreportParameterExpression><![CDATA[$P{M_LOGO}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="BRANCH_ADDRESS">
+					<subreportParameterExpression><![CDATA[$P{BRANCH_ADDRESS}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="LOGO_PATH">
+					<subreportParameterExpression><![CDATA[$P{LOGO_PATH}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Header_Landscape.jasper"]]></subreportExpression>
+			</subreport>
+			<textField>
+				<reportElement x="254" y="78" width="829" height="20" uuid="7f697142-acc3-43a1-862e-02f78c82c4f4"/>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Product Wise Report of  Interest Income from Un-Classified and Classified Loan & Advance: "+$P{P_fin_year}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="83" width="87" height="16" uuid="1bbfd2eb-861b-481e-831c-a80c7145edfe"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Report: 108]]></text>
+			</staticText>
+		</band>
+	</title>
+	<detail>
+		<band height="13" splitType="Stretch">
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToTallestObject" x="50" y="0" width="113" height="13" uuid="7882d45c-72aa-44a2-ab20-e8403e339759"/>
+				<box leftPadding="3" rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{PRODUCT_DESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="163" y="0" width="83" height="13" uuid="01d671f3-5200-4fe6-903a-7e0cc20976be"/>
+				<box leftPadding="3" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{OBSI_PREV_UC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="246" y="0" width="75" height="13" uuid="b3d6e2c9-1f2e-409a-b3c3-42adae51bce3"/>
+				<box leftPadding="3" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{INT_CHG_UC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="321" y="0" width="87" height="13" uuid="f60c1b06-37b8-4a21-9e69-a5677628a359"/>
+				<box leftPadding="3" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{OBSI_CURR_UC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="408" y="0" width="93" height="13" uuid="db59b7f7-b602-40c3-b16f-c8b5e187737f"/>
+				<box leftPadding="3" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{INTEREST_INCOME_UC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="501" y="0" width="100" height="13" uuid="c2abdecd-bcff-4e76-9ede-f029cc071760"/>
+				<box leftPadding="3" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{INTSUSPENSE_DEF_PREV}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="601" y="0" width="100" height="13" uuid="c0b90d2e-2016-4bed-92a9-c13855a40d70"/>
+				<box leftPadding="3" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{INTSUSPENSE_REC_PREV}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="701" y="0" width="100" height="13" uuid="a3201685-07ee-4670-96d6-ebe362de24ee"/>
+				<box leftPadding="3" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{INT_CHG_CL}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="801" y="0" width="100" height="13" uuid="5c0eca31-282e-4629-a864-096ecc545eba"/>
+				<box leftPadding="3" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{INTSUSPENSE_DEF_CURR}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="901" y="0" width="100" height="13" uuid="984b2fd6-5ea3-48ad-9e99-34fbf0d468e2"/>
+				<box leftPadding="3" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{INTSUSPENSE_REC_CURR}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="1001" y="0" width="100" height="13" uuid="11aa9a7a-491d-414a-8b1e-1cbc3e510dfb"/>
+				<box leftPadding="3" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{INTEREST_INCOME_CL}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="1101" y="0" width="100" height="13" uuid="c2b8e4f0-39e0-486f-99e3-a8edce813d7c"/>
+				<box leftPadding="3" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{VOUCHER_INCOME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="1201" y="0" width="100" height="13" uuid="b32dc637-3f02-422d-91e5-ae5845d20060"/>
+				<box leftPadding="3" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{TOTAL_INCOME_CL}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToTallestObject" x="0" y="0" width="50" height="13" uuid="b3fb3c34-535e-471e-9191-9f770dcdd35f"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$V{v_sl}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="28" splitType="Stretch">
+			<staticText>
+				<reportElement x="0" y="13" width="1310" height="13" uuid="0e57e501-4cf7-4069-ba17-72cea5ae81ea"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="6" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Copyright © 2023. Design & Developed By ICT Department, BHBFC]]></text>
+			</staticText>
+			<textField evaluationTime="Report">
+				<reportElement x="684" y="0" width="40" height="13" uuid="84667675-0360-4a22-a1dd-d07d0d5b2949"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="604" y="0" width="80" height="13" uuid="8305b1e5-cb61-4bc7-8bf0-f35119d5be9f"/>
+				<textElement textAlignment="Right">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Page "+$V{PAGE_NUMBER}+" of"]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="20" splitType="Stretch"/>
+	</summary>
+</jasperReport>

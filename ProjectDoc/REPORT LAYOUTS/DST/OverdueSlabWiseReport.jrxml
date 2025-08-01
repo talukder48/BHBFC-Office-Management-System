@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ClassificationReport" language="groovy" pageWidth="870" pageHeight="800" columnWidth="830" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="8066f57a-26b6-42d6-b9da-5b7b79a1703c">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="556"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="p_branch" class="java.lang.String"/>
+	<parameter name="p_product" class="java.lang.String"/>
+	<parameter name="p_type" class="java.lang.String"/>
+	<parameter name="p_Nature" class="java.lang.String"/>
+	<parameter name="P_FinYear" class="java.lang.String"/>
+	<parameter name="p_prinType" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select case
+         when NO_OF_OD_AD >= -5 and NO_OF_OD_AD < 0 then
+          '1-5'
+         when NO_OF_OD_AD >= -10 and NO_OF_OD_AD < -5 then
+          '6-10'
+         when NO_OF_OD_AD >= -15 and NO_OF_OD_AD < -10 then
+          '11-15'
+         when NO_OF_OD_AD >= -20 and NO_OF_OD_AD < -15 then
+          '16-20'
+         when NO_OF_OD_AD >= -25 and NO_OF_OD_AD < -20 then
+          '21-25'
+         when NO_OF_OD_AD <= -26 then
+          '26-Above'
+         when NO_OF_OD_AD > 0 then
+          'Advance '
+         when NO_OF_OD_AD = 0 then
+          'No overdue '
+       end SLAB,
+       NO_OF_OD_AD,
+       BRANCH_NAME,
+       REPORT_HEADER,
+       PRODUCT,
+       PRODUCTTYPE,
+       LOAN_CODE,
+       NAME1,
+       LN_CRITERIA,
+       BALANCE,
+       OVERDUE,
+       INSTALLMENT
+  from table(pkg_Report_LMS.fn_get_Overdue_data($P{p_branch},$P{p_product},$P{p_type},$P{p_Nature},$P{P_FinYear},$P{p_prinType}))
+ order by NO_OF_OD_AD desc
+]]>
+	</queryString>
+	<field name="SLAB" class="java.lang.String"/>
+	<field name="NO_OF_OD_AD" class="java.math.BigDecimal"/>
+	<field name="BRANCH_NAME" class="java.lang.String"/>
+	<field name="REPORT_HEADER" class="java.lang.String"/>
+	<field name="PRODUCT" class="java.lang.String"/>
+	<field name="PRODUCTTYPE" class="java.lang.String"/>
+	<field name="LOAN_CODE" class="java.lang.String"/>
+	<field name="NAME1" class="java.lang.String"/>
+	<field name="LN_CRITERIA" class="java.lang.String"/>
+	<field name="BALANCE" class="java.math.BigDecimal"/>
+	<field name="OVERDUE" class="java.math.BigDecimal"/>
+	<field name="INSTALLMENT" class="java.math.BigDecimal"/>
+	<variable name="V_SL" class="java.lang.Number" resetType="Group" resetGroup="SLAB">
+		<variableExpression><![CDATA[$V{V_SL}+1]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<group name="SLAB" isReprintHeaderOnEachPage="true" keepTogether="true">
+		<groupExpression><![CDATA[$F{SLAB}]]></groupExpression>
+		<groupHeader>
+			<band height="45">
+				<staticText>
+					<reportElement x="5" y="19" width="299" height="13" forecolor="#000033" uuid="fd10e50a-9f91-44bb-8830-e0e42a11600e"/>
+					<box leftPadding="6" rightPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[No. of Overdue / Advance Installment Slab]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="54" y="32" width="100" height="13" uuid="cf2349e1-3cbc-4db3-9d30-e6eb61148e40"/>
+					<box leftPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Loan A/C No.]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="154" y="32" width="150" height="13" uuid="b69c0866-ea76-4caf-b932-ac54ec5aa9f6"/>
+					<box leftPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Borrower Name]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="304" y="32" width="74" height="13" uuid="f6d2f0f7-31b7-4584-b4ad-3a69b87c6ac6"/>
+					<box leftPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Loan Criteria]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="93" y="4" width="211" height="15" uuid="b73891c7-4a3d-43bf-9d56-911fe88b8f72"/>
+					<box leftPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{PRODUCT}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="378" y="4" width="421" height="15" uuid="4d3a147c-47b8-41cc-bd94-c558ea82d3bb"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{PRODUCTTYPE}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="5" y="4" width="88" height="15" uuid="250d2633-9f14-4f7c-8a17-bcc5a2fe88c5"/>
+					<box leftPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Loan Product:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="304" y="4" width="74" height="15" uuid="2ccfe3ad-cdf3-4fe3-873a-3c8e9db07475"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Loan Type:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="378" y="32" width="100" height="13" uuid="af557295-2c30-45e3-8324-fbfc3311376d"/>
+					<box leftPadding="0" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Loan Balance]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="578" y="32" width="100" height="13" uuid="2fdbffb4-f681-4646-8fdd-a4c9626da051"/>
+					<box leftPadding="0" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Installment Amt]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="478" y="32" width="100" height="13" uuid="fd4909a1-4ef9-43b3-9a1e-2335e103ba45"/>
+					<box leftPadding="0" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Overdue Amt]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="678" y="32" width="121" height="13" uuid="609550c6-75ba-498e-b663-ef2143e1076c"/>
+					<box leftPadding="0" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[No of Overdue/Advance]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="5" y="32" width="49" height="13" uuid="ecbd371c-a593-4a02-9d32-f68b5113bedc"/>
+					<box leftPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[SL.]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="304" y="19" width="495" height="13" forecolor="#006600" uuid="d3450160-76a4-47be-993c-33eb7594a2fc"/>
+					<box leftPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SLAB}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="18"/>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="68" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="41" width="815" height="20" forecolor="#000066" uuid="8a907c35-fa85-43e4-92e5-dcf64025ddc6"/>
+				<box>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{REPORT_HEADER}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="0" width="815" height="20" forecolor="#006600" uuid="42f2bf95-7260-414a-816f-f75c2c1b81dc"/>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[BANGLADESH HOUSE BUILDING FINANCE CORPORATION]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="0" y="20" width="815" height="20" forecolor="#330033" uuid="4fa086f5-15e3-45c7-ac09-6c8bcdc6aaf9"/>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BRANCH_NAME}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<detail>
+		<band height="13" splitType="Prevent">
+			<textField>
+				<reportElement x="54" y="0" width="100" height="13" uuid="91caecfe-8b1a-4e19-bfb2-52f2fa0e0de3"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{LOAN_CODE}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="154" y="0" width="150" height="13" uuid="e47f3b1e-b6b7-423f-9706-0e414a052e58"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{NAME1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="304" y="0" width="74" height="13" uuid="49e50776-a1f5-40b7-bc0a-7b72f8ec7d05"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{LN_CRITERIA}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement x="378" y="0" width="100" height="13" uuid="036b04d1-0373-4d76-985f-45f6fa50a0fa"/>
+				<box leftPadding="0" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{BALANCE}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement x="478" y="0" width="100" height="13" uuid="121df5fa-17fd-4766-990f-49344a34ce30"/>
+				<box leftPadding="0" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{OVERDUE}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement x="578" y="0" width="100" height="13" uuid="bf4d8f9f-69d2-413c-8c55-5661fb34810b"/>
+				<box leftPadding="0" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{INSTALLMENT}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="678" y="0" width="121" height="13" uuid="7d8cb279-ebe8-4eda-89e2-d2e0d2f2a2b4"/>
+				<box leftPadding="0" rightPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{NO_OF_OD_AD}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="5" y="0" width="49" height="13" uuid="c09d47d3-fa3c-4033-a63f-bb733ef4bac3"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$V{V_SL}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="17">
+			<textField>
+				<reportElement x="398" y="0" width="80" height="15" uuid="992a8181-03b9-4cd5-aa87-afacc354b5e9"/>
+				<textElement textAlignment="Right">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Page "+$V{PAGE_NUMBER}+" of"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement x="478" y="0" width="40" height="15" uuid="ba2b6ece-c593-4dc6-8b5a-e8a8b96ce855"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy h.mm a">
+				<reportElement x="257" y="0" width="104" height="15" uuid="2ed6ed78-f30e-4e78-a745-530321722384"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>

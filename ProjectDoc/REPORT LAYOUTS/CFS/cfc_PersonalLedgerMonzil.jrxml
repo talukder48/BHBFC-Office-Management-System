@@ -1,0 +1,2485 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="lms_Ledger" language="groovy" pageWidth="1505" pageHeight="595" orientation="Landscape" columnWidth="1485" leftMargin="10" rightMargin="10" topMargin="10" bottomMargin="10" uuid="bd151f7c-54fa-47d9-8a8d-6c1f4b603334">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="p_BranchCode" class="java.lang.String"/>
+	<parameter name="p_LoanAC" class="java.lang.String"/>
+	<parameter name="p_from_date" class="java.lang.String"/>
+	<parameter name="p_to_date" class="java.lang.String"/>
+	<parameter name="BRANCH_NAME" class="java.lang.String"/>
+	<parameter name="LOGO_PATH" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select *from (select m.name1,
+       m.m_add1 || m.m_add2 || m.m_add3 address,
+       m.loan_period,
+       m.int_rate,
+       m.int_inst,
+       m.upr_inst,
+       m.repay_date,
+       m.sanc_amt,
+       m.legal_act,
+       m.cell_no,
+       add_months(m.repay_date, m.loan_period) Exp_date,
+       (select sum(b.disb_amt)
+          from disburse b
+         where b.loc_code = l.loc_code
+               and b.loan_code = l.loan_code) Disburse,
+       b.ln_criteria,
+       l.loc_code,
+       l.loan_code,
+       l.fin_year,
+       l.tran_date,
+       l.tran_sl,
+       l.amount,
+       l.prin_real,
+       l.prin_dr_cr,
+       l.cum_prin_bal,
+       l.unerned_profit_chg,
+       l.unerned_profit_real,
+       l.unerned_profit_dr_cr,
+       l.cum_un_profit_bal,
+       l.rent_earned,
+       l.rent_real,
+       l.rent_dr_cr,
+       l.cum_rent_bal,
+       l.add_rent_chg,
+       l.add_rent_real,
+       l.add_rent_dr_cr,
+       l.cum_add_rent_bal,
+       -1*l.adv_prin adv_prin,
+       -1*l.adv_un_profit adv_un_profit,
+       -1*l.adv_profit_rent adv_profit_rent,
+       -1* l.adv_add_rent adv_add_rent,
+       -1*(l.adv_prin+
+       l.adv_un_profit+
+       l.adv_profit_rent+
+       l.adv_add_rent) total_OD,
+       l.curr_print_inst,
+       l.curr_rent_inst,
+       l.curr_uepr_inst,
+       l.ref_no,
+       l.bankcode,
+       l.purpose,
+0 AC_CUM_PRIN_BAL	,
+0 AC_CUM_UN_PROFIT_BAL	,
+0 AC_CUM_RENT_BAL	,
+0 AC_CUM_ADD_RENT_BAL	,
+0 AC_ADV_PRIN	,
+0 AC_ADV_UN_PROFIT	,
+0 AC_ADV_PROFIT_RENT	,
+0 AC_ADV_ADD_RENT	,
+0 AC_PRIN_REAL	,
+0 AC_UN_PROFIT_REAL	,
+0 AC_PROFIT_RENT_REAL,
+0 AC_ADD_RENT_REAL	,
+0 AC_UN_PROFIT_CHARGED	,
+0 AC_RENT_CHARGED	,
+0 AC_ADD_RENT_CHARGED
+
+  from lms_ln_ledger l
+  join lms_master m
+  join lms_ln_ac_bal b
+    on (b.loc_code = m.loc_code and b.loan_code = m.loan_code) on(l.loc_code = m.loc_code
+          and l.loan_code = m.loan_code)
+ where l.loan_code = $P{p_LoanAC}
+       and l.loc_code = $P{p_BranchCode}
+       and (l.TRAN_DATE, l.tran_sl) in
+       (select l.tran_date,
+                   max(l.tran_sl)
+              from lms_ln_ledger l
+             where l.loc_code = $P{p_BranchCode}
+                   and l.loan_code = $P{p_LoanAC}
+                   and (l.tran_date) in (select max(l.tran_date)
+                                           from lms_ln_ledger l
+                                          where l.loc_code = $P{p_BranchCode}
+                                                and l.loan_code = $P{p_LoanAC}
+                                                and l.tran_date <$P{p_from_date} )
+             group by l.tran_date)
+
+union
+select m.name1,
+       m.m_add1 || m.m_add2 || m.m_add3 address,
+       m.loan_period,
+       m.int_rate,
+       m.int_inst,
+       m.upr_inst,
+       m.repay_date,
+       m.sanc_amt,
+       m.legal_act,
+       m.cell_no,
+       add_months(m.repay_date, m.loan_period) Exp_date,
+       (select sum(b.disb_amt)
+          from disburse b
+         where b.loc_code = l.loc_code
+               and b.loan_code = l.loan_code) Disburse,
+       '' ln_criteria,
+       l.loc_code,
+       l.loan_code,
+       l.fin_year,
+       l.tran_date,
+       l.tran_sl,
+       l.amount,
+       l.prin_real,
+       l.prin_dr_cr,
+       l.cum_prin_bal,
+       l.unerned_profit_chg,
+       l.unerned_profit_real,
+       l.unerned_profit_dr_cr,
+       l.cum_un_profit_bal,
+       l.rent_earned,
+       l.rent_real,
+       l.rent_dr_cr,
+       l.cum_rent_bal,
+       l.add_rent_chg,
+       l.add_rent_real,
+       l.add_rent_dr_cr,
+       l.cum_add_rent_bal,
+       -1*l.adv_prin,
+       -1*l.adv_un_profit,
+       -1*l.adv_profit_rent,
+       -1* l.adv_add_rent,
+       -1*(l.adv_prin+
+       l.adv_un_profit+
+       l.adv_profit_rent+
+       l.adv_add_rent) total_OD,
+       l.curr_print_inst,
+       l.curr_rent_inst,
+       l.curr_uepr_inst,
+       l.ref_no,
+       l.bankcode,
+       l.purpose,
+b.CUM_PRIN_BAL	AC_CUM_PRIN_BAL,
+b.CUM_UN_PROFIT_BAL	AC_CUM_UN_PROFIT_BAL,
+b.CUM_RENT_BAL	AC_CUM_RENT_BAL,
+b.CUM_ADD_RENT_BAL	AC_CUM_ADD_RENT_BAL,
+b.ADV_PRIN	AC_ADV_PRIN,
+b.ADV_UN_PROFIT	AC_ADV_UN_PROFIT,
+b.ADV_PROFIT_RENT	AC_ADV_PROFIT_RENT,
+b.ADV_ADD_RENT	AC_ADV_ADD_RENT,
+b.PRIN_REAL	AC_PRIN_REAL,
+b.UN_PROFIT_REAL	AC_UN_PROFIT_REAL,
+b.PROFIT_RENT_REAL AC_PROFIT_RENT_REAL,
+b.ADD_RENT_REAL	AC_ADD_RENT_REAL,
+b.UN_PROFIT_CHARGED	 AC_UN_PROFIT_CHARGED,
+b.RENT_CHARGED	AC_RENT_CHARGED,
+b.ADD_RENT_CHARGED	AC_ADD_RENT_CHARGED
+  from lms_ln_ledger l join lms_ln_ac_bal b
+on(l.loc_code=b.loc_code and l.loan_code=b.loan_code)
+  join lms_master m
+
+    on (l.loc_code = m.loc_code and l.loan_code = m.loan_code)
+ where l.loan_code = $P{p_LoanAC}
+       and l.loc_code = $P{p_BranchCode}
+       and l.TRAN_DATE between $P{p_from_date} and $P{p_to_date}) order by tran_date,tran_sl]]>
+	</queryString>
+	<field name="NAME1" class="java.lang.String"/>
+	<field name="ADDRESS" class="java.lang.String"/>
+	<field name="LOAN_PERIOD" class="java.math.BigDecimal"/>
+	<field name="INT_RATE" class="java.math.BigDecimal"/>
+	<field name="INT_INST" class="java.math.BigDecimal"/>
+	<field name="UPR_INST" class="java.math.BigDecimal"/>
+	<field name="REPAY_DATE" class="java.sql.Timestamp"/>
+	<field name="SANC_AMT" class="java.math.BigDecimal"/>
+	<field name="LEGAL_ACT" class="java.lang.String"/>
+	<field name="CELL_NO" class="java.lang.String"/>
+	<field name="EXP_DATE" class="java.sql.Timestamp"/>
+	<field name="DISBURSE" class="java.math.BigDecimal"/>
+	<field name="LN_CRITERIA" class="java.lang.String"/>
+	<field name="LOC_CODE" class="java.lang.String"/>
+	<field name="LOAN_CODE" class="java.lang.String"/>
+	<field name="FIN_YEAR" class="java.lang.String"/>
+	<field name="TRAN_DATE" class="java.sql.Timestamp"/>
+	<field name="TRAN_SL" class="java.math.BigDecimal"/>
+	<field name="AMOUNT" class="java.math.BigDecimal"/>
+	<field name="PRIN_REAL" class="java.math.BigDecimal"/>
+	<field name="PRIN_DR_CR" class="java.math.BigDecimal"/>
+	<field name="CUM_PRIN_BAL" class="java.math.BigDecimal"/>
+	<field name="UNERNED_PROFIT_CHG" class="java.math.BigDecimal"/>
+	<field name="UNERNED_PROFIT_REAL" class="java.math.BigDecimal"/>
+	<field name="UNERNED_PROFIT_DR_CR" class="java.math.BigDecimal"/>
+	<field name="CUM_UN_PROFIT_BAL" class="java.math.BigDecimal"/>
+	<field name="RENT_EARNED" class="java.math.BigDecimal"/>
+	<field name="RENT_REAL" class="java.math.BigDecimal"/>
+	<field name="RENT_DR_CR" class="java.math.BigDecimal"/>
+	<field name="CUM_RENT_BAL" class="java.math.BigDecimal"/>
+	<field name="ADD_RENT_CHG" class="java.math.BigDecimal"/>
+	<field name="ADD_RENT_REAL" class="java.math.BigDecimal"/>
+	<field name="ADD_RENT_DR_CR" class="java.math.BigDecimal"/>
+	<field name="CUM_ADD_RENT_BAL" class="java.math.BigDecimal"/>
+	<field name="ADV_PRIN" class="java.math.BigDecimal"/>
+	<field name="ADV_UN_PROFIT" class="java.math.BigDecimal"/>
+	<field name="ADV_PROFIT_RENT" class="java.math.BigDecimal"/>
+	<field name="ADV_ADD_RENT" class="java.math.BigDecimal"/>
+	<field name="TOTAL_OD" class="java.math.BigDecimal"/>
+	<field name="CURR_PRINT_INST" class="java.math.BigDecimal"/>
+	<field name="CURR_RENT_INST" class="java.math.BigDecimal"/>
+	<field name="CURR_UEPR_INST" class="java.math.BigDecimal"/>
+	<field name="REF_NO" class="java.lang.String"/>
+	<field name="BANKCODE" class="java.lang.String"/>
+	<field name="PURPOSE" class="java.lang.String"/>
+	<field name="AC_CUM_PRIN_BAL" class="java.math.BigDecimal"/>
+	<field name="AC_CUM_UN_PROFIT_BAL" class="java.math.BigDecimal"/>
+	<field name="AC_CUM_RENT_BAL" class="java.math.BigDecimal"/>
+	<field name="AC_CUM_ADD_RENT_BAL" class="java.math.BigDecimal"/>
+	<field name="AC_ADV_PRIN" class="java.math.BigDecimal"/>
+	<field name="AC_ADV_UN_PROFIT" class="java.math.BigDecimal"/>
+	<field name="AC_ADV_PROFIT_RENT" class="java.math.BigDecimal"/>
+	<field name="AC_ADV_ADD_RENT" class="java.math.BigDecimal"/>
+	<field name="AC_PRIN_REAL" class="java.math.BigDecimal"/>
+	<field name="AC_UN_PROFIT_REAL" class="java.math.BigDecimal"/>
+	<field name="AC_PROFIT_RENT_REAL" class="java.math.BigDecimal"/>
+	<field name="AC_ADD_RENT_REAL" class="java.math.BigDecimal"/>
+	<field name="AC_UN_PROFIT_CHARGED" class="java.math.BigDecimal"/>
+	<field name="AC_RENT_CHARGED" class="java.math.BigDecimal"/>
+	<field name="AC_ADD_RENT_CHARGED" class="java.math.BigDecimal"/>
+	<variable name="v_total_balance" class="java.lang.Double">
+		<variableExpression><![CDATA[$F{CUM_PRIN_BAL}+$F{CUM_UN_PROFIT_BAL}+$F{CUM_RENT_BAL}+$F{CUM_ADD_RENT_BAL}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_deposit_amt" class="java.lang.Double" calculation="Sum">
+		<variableExpression><![CDATA[$F{AMOUNT}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_prin_real" class="java.lang.Double" calculation="Sum">
+		<variableExpression><![CDATA[$F{PRIN_REAL}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_Rent_real" class="java.lang.Double" calculation="Sum">
+		<variableExpression><![CDATA[$F{RENT_REAL}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_uepr_real" class="java.lang.Double" calculation="Sum">
+		<variableExpression><![CDATA[$F{UNERNED_PROFIT_REAL}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_add_real" class="java.lang.Double" calculation="Sum">
+		<variableExpression><![CDATA[$F{ADD_RENT_REAL}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_rent_chg" class="java.lang.Double" calculation="Sum">
+		<variableExpression><![CDATA[$F{RENT_EARNED}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_uepr_chg" class="java.lang.Double" calculation="Sum">
+		<variableExpression><![CDATA[$F{UNERNED_PROFIT_CHG}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="v_add_rent_chg" class="java.lang.Double" calculation="Sum">
+		<variableExpression><![CDATA[$F{ADD_RENT_CHG}]]></variableExpression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="TOTAL_OD_1" class="java.math.BigDecimal" resetType="Group" resetGroup="LoanCode" calculation="Sum">
+		<variableExpression><![CDATA[$F{TOTAL_OD}]]></variableExpression>
+	</variable>
+	<group name="LoanCode">
+		<groupExpression><![CDATA[$F{LOAN_CODE}]]></groupExpression>
+		<groupHeader>
+			<band height="96">
+				<textField>
+					<reportElement x="93" y="17" width="334" height="13" uuid="0156f913-2413-49b3-9cdf-9ef7c887d295"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{NAME1}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="93" y="31" width="334" height="13" uuid="675a9a9c-501f-4a5f-9662-b2a9afe2c90e"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{ADDRESS}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="601" y="31" width="100" height="13" uuid="8f1acbd0-0946-4726-8aca-a3fc36d99dff"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{INT_RATE}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+					<reportElement x="1126" y="17" width="100" height="14" uuid="f38ea398-f0ba-4dca-ab96-42f650a74b5e"/>
+					<box rightPadding="4"/>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{INT_INST}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+					<reportElement x="1126" y="30" width="100" height="14" uuid="1abac732-aca8-4076-b100-a70989775ecd"/>
+					<box rightPadding="4"/>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{UPR_INST}]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+					<reportElement x="873" y="5" width="100" height="13" uuid="df77cb71-4278-4762-ba26-08a32e99a439"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{REPAY_DATE}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="1" y="17" width="82" height="13" uuid="029ecc97-d319-4876-8aa5-583bab26f3cf"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Borrower Name]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1" y="31" width="82" height="13" uuid="61c8c881-3d22-4fee-9b1b-638a42795e28"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Address]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="491" y="31" width="100" height="13" uuid="e20596fa-5dc2-4cbf-a1f1-02698ce731ab"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Rent Rate  (%)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="763" y="5" width="100" height="13" uuid="6f65b66c-355b-491c-b926-c8d62f1f0f6b"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Repayment Started]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1043" y="17" width="72" height="14" uuid="042b512b-8acc-4b57-9195-9f1f030ca1ea"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[EMI Amount]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1043" y="30" width="72" height="14" uuid="7d0ec46c-9f18-4ad9-904a-41e395fffbed"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[UEPR inst]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="763" y="32" width="100" height="13" uuid="cf1cd06c-d6a2-42fd-8530-e7a23d1feb55"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Repayment Period]]></text>
+				</staticText>
+				<textField pattern="" isBlankWhenNull="true">
+					<reportElement x="873" y="32" width="100" height="13" uuid="0cfe6944-1bc8-4d85-8e1a-009857a3f13c"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{LOAN_PERIOD}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="1043" y="44" width="72" height="14" uuid="f1f61b62-0505-49e4-a01f-7b4d7462efcc"/>
+					<box>
+						<topPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Total Inst]]></text>
+				</staticText>
+				<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+					<reportElement x="1126" y="44" width="100" height="14" uuid="af68663d-4e68-4bf5-bb29-40a9b6d8466d"/>
+					<box>
+						<topPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{UPR_INST}+$F{INT_INST}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="93" y="3" width="334" height="13" uuid="be7147d5-92ef-4a5d-bebc-84bd61709cc8"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{LOAN_CODE}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="1" y="3" width="82" height="13" uuid="5627eb53-7578-4631-a7ac-b1412ff30f67"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Investment A/C       ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="83" y="3" width="10" height="13" uuid="2640b656-2311-49b4-b956-6512afa1aea6"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="83" y="17" width="10" height="13" uuid="1782402f-2700-4e5f-97ea-ba11c9c7c594"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="83" y="31" width="10" height="13" uuid="0cdbac8e-1b29-42d7-9ecd-3a8720f60c24"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="591" y="31" width="10" height="13" uuid="455c651a-cb8f-4217-ae01-df6ca579eb1d"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="863" y="5" width="10" height="13" uuid="54600893-4f08-4414-87f0-7ebed022ea80"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="863" y="32" width="10" height="13" uuid="0d88ae49-ace3-42ea-ba51-6bc6fe2a691a"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1115" y="17" width="10" height="14" uuid="8878c7c8-602f-4abe-b94b-083c876bb445"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1115" y="44" width="11" height="14" uuid="cfb6e776-fdff-45e0-95ff-8d3c585f6e0d"/>
+					<box>
+						<topPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1115" y="31" width="10" height="13" uuid="6a973621-ae92-42bc-8ddf-44e4e21c95f1"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1" y="64" width="70" height="32" forecolor="#000033" uuid="6cde05ec-27e8-40b2-995d-3dc7630ebe6a"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Transaction Date]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="71" y="64" width="102" height="32" forecolor="#000033" uuid="7e5a1bbd-60cd-4efc-9507-00bc684655ce"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Reference]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="173" y="64" width="45" height="32" forecolor="#000033" uuid="dcb15f4b-7f76-44f2-950f-1e12dd186fda"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Bank]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="218" y="64" width="59" height="32" forecolor="#000033" uuid="b83cdea3-f27d-4720-a2f0-cb206ef31fb3"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Deposit Amount]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="277" y="80" width="65" height="16" forecolor="#000033" uuid="40b7cd1b-d04a-41b9-99f4-5dc66f6480c8"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Realization]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="342" y="80" width="65" height="16" forecolor="#000033" uuid="107e400d-8d4f-4707-9306-d27fa11e8900"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Dr/Cr]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="407" y="80" width="70" height="16" forecolor="#000033" uuid="ca900460-20fd-42a3-a95e-ea601bafab34"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Balance]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="477" y="80" width="55" height="16" forecolor="#000033" uuid="344f0793-2899-4f67-85b9-7c0198d915fb"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Earned]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="532" y="80" width="55" height="16" forecolor="#000033" uuid="f26ad918-fea9-41e1-bef2-81a904088f25"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Realization]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="587" y="80" width="55" height="16" forecolor="#000033" uuid="f8ce8417-8bc9-498f-9c85-79976e5b0817"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Dr/Cr]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="701" y="80" width="60" height="16" forecolor="#000033" uuid="52af364b-cef5-42b7-a7b2-5ae820fb0560"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Earned]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="761" y="80" width="60" height="16" forecolor="#000033" uuid="b4439bce-5384-4c5a-8e6d-92101f97cfd9"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Realization]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="821" y="80" width="60" height="16" forecolor="#000033" uuid="bfff5aa3-8f5a-4f8e-bcf5-e70a9349dc6b"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Dr/Cr]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="881" y="80" width="70" height="16" forecolor="#000033" uuid="8ddb6a68-cd80-49d0-b3a2-101a226d0273"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Balance]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="951" y="80" width="55" height="16" forecolor="#000033" uuid="cdc4badd-ae8b-4ddd-9852-f3e1b49014ee"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Earned]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1006" y="80" width="55" height="16" forecolor="#000033" uuid="6040aea4-9cdf-4de0-97cc-180a6cdc75d5"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Realization]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1061" y="80" width="55" height="16" forecolor="#000033" uuid="d94482a1-47cf-42fe-87c6-d31f112dc476"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Dr/Cr]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1116" y="80" width="55" height="16" forecolor="#000033" uuid="fee20141-3863-4866-98e2-7c221acd01ed"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Balance]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="277" y="64" width="200" height="16" forecolor="#000033" uuid="f99051c0-4811-41fd-bb76-e65577f19993"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Principal/Investment]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="477" y="64" width="224" height="16" forecolor="#000033" uuid="9c6b8b68-2a16-4ef3-8acf-6c79633fc909"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Un-Earned Profit Rent]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="642" y="80" width="59" height="16" forecolor="#000033" uuid="5a29d6f0-f8d3-4ee6-a169-b7f03a73254d"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Balance]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="701" y="64" width="250" height="16" forecolor="#000033" uuid="de974b69-88d0-4106-8bcf-9ff5e620e766"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Rent ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="951" y="64" width="220" height="16" forecolor="#000033" uuid="d2a277c8-2377-4091-869d-d38687392178"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Additional Rent ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1171" y="80" width="70" height="16" forecolor="#000033" uuid="e040a0d2-3a17-4d2f-a9d8-883ce1589151"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Principal]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1241" y="80" width="55" height="16" forecolor="#000033" uuid="48263167-1619-4452-942c-44b704370d94"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[UEPR]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1296" y="80" width="72" height="16" forecolor="#000033" uuid="d994c499-e4a8-4f41-b818-f7852e7b3512"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Rent ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1368" y="80" width="55" height="16" forecolor="#000033" uuid="f054ed7d-7cd0-4445-89cc-30960108b846"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Add. Rent]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1171" y="64" width="252" height="16" forecolor="#000033" uuid="106af4d7-37b8-4b52-865b-405603b6aca0"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Advance(+)  /     Overdue(-)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1" y="44" width="82" height="13" uuid="33ed09ea-ccfd-4b99-8f57-a46ff9a6228b"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Phone No]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="83" y="44" width="10" height="13" uuid="e5b15d0c-a55f-4f6e-904d-17a86103cb00"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement x="93" y="44" width="334" height="13" uuid="11c62b78-303d-43dd-b056-01980f008170"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{CELL_NO}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="591" y="17" width="10" height="13" uuid="3c1c25ba-3ba6-4137-9a2e-a1e7794c1976"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="491" y="4" width="100" height="13" uuid="88b6dce5-67ea-42bf-b1dc-505d7a3f7c08"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Sanctioned TK]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="591" y="4" width="10" height="13" uuid="971a87f7-8107-415c-a5f1-3539dbb887e9"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="491" y="17" width="100" height="13" uuid="3d66e7a5-8426-4f29-a4d8-14f2c83d4438"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Total Disburse TK]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement x="601" y="4" width="100" height="13" uuid="cca087f6-476b-4352-8182-01b7a14d076c"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SANC_AMT}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="601" y="16" width="100" height="13" uuid="b8e683e9-c04e-4256-be71-8624d5d8cdd6"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{DISBURSE}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="863" y="19" width="10" height="13" uuid="d237c504-7269-412b-88a5-ab87340ba976"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="763" y="19" width="100" height="13" uuid="d92a4cff-e918-4bf7-b7e7-f325a2b54319"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Expiry Date]]></text>
+				</staticText>
+				<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+					<reportElement x="873" y="19" width="100" height="13" uuid="e852051a-c547-458d-ad10-5ae4ba610718"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{EXP_DATE}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="863" y="45" width="10" height="13" uuid="b05afff6-0cc0-4156-bd3d-e17431b6887e"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="763" y="45" width="100" height="13" uuid="07d13f88-51aa-4d83-83b9-b5be568e2aa2"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Investment CRI.]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement x="873" y="45" width="100" height="13" uuid="16312185-f5b0-40e4-9194-d9255b985e06"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{LN_CRITERIA}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="1043" y="2" width="183" height="16" uuid="4d0d581e-ecb9-45c0-9b67-b54090b6e9f5"/>
+					<box>
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Top">
+						<font isBold="true" isUnderline="false"/>
+					</textElement>
+					<text><![CDATA[Monthly Installment]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="491" y="44" width="100" height="13" uuid="3938d414-7bf7-445b-b10e-7199960b544f"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Legal Act]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="591" y="44" width="10" height="13" uuid="077f2d2f-d8a1-4c61-b009-860b57751dd3"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement x="601" y="44" width="100" height="13" uuid="42c44520-6aa9-4f15-a3c3-f6a5a2757cc8"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{LEGAL_ACT}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="1423" y="64" width="62" height="32" forecolor="#000033" uuid="e50771e5-a778-4a93-8150-cc9ebb80dc49"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Total Overdue]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="160">
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="1361" y="51" width="98" height="14" forecolor="#000033" uuid="db088703-d5fc-4617-83ee-43541d55af9c"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{AC_CUM_PRIN_BAL}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="1361" y="67" width="98" height="14" forecolor="#000033" uuid="a607c355-a1c8-4a2a-bf2a-666aa9653b61"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{AC_CUM_RENT_BAL}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="1361" y="81" width="98" height="14" forecolor="#000033" uuid="f6f5f611-9865-4fce-87f7-74d79b965afe"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{AC_CUM_UN_PROFIT_BAL}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="1361" y="96" width="98" height="14" forecolor="#000033" uuid="48ab1b5f-42e2-48d3-a51f-f299286de560"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{AC_CUM_ADD_RENT_BAL}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="1076" y="53" width="55" height="14" uuid="ad6369e0-8e93-46f1-bcff-b84ef92ca625"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Principal ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1076" y="83" width="55" height="14" uuid="7a97e3b4-aae0-4244-bbd0-3e8ee1c37c3c"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[UEPR ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1076" y="98" width="55" height="14" uuid="59bb77ad-d506-41b2-8d06-49cb341a8f87"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Add Rent ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1076" y="68" width="55" height="14" uuid="0220fbe6-cb7d-4474-938f-0fdc9899ed68"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Rent ]]></text>
+				</staticText>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="1362" y="110" width="98" height="16" forecolor="#000033" uuid="4e8419e1-fa83-4080-a759-6af2278281ae"/>
+					<box>
+						<topPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{AC_CUM_PRIN_BAL}+$F{AC_CUM_RENT_BAL}+$F{AC_CUM_UN_PROFIT_BAL}+$F{AC_CUM_ADD_RENT_BAL}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="1076" y="112" width="65" height="16" uuid="e45fa7bb-051a-45ec-b44e-4b085bfa912c"/>
+					<box leftPadding="3">
+						<topPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Total ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1131" y="53" width="10" height="14" uuid="f5a7bedb-6e77-471a-a0ab-054d86353d53"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1131" y="113" width="10" height="14" uuid="450d5a2e-88b9-4798-999e-0f94622896b7"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1131" y="68" width="10" height="14" uuid="fb5e2dc8-5f96-4842-8c9b-863e30f9e5d8"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1131" y="83" width="10" height="14" uuid="e863795e-d1ef-4b9d-9001-41109d898a64"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1131" y="98" width="10" height="14" uuid="a76e5483-ba86-432d-a343-d6a7d17a6faa"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="218" y="0" width="59" height="14" forecolor="#003333" uuid="b806cedf-8ac7-4a5b-9126-aa68659c6819"/>
+					<box rightPadding="2"/>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_deposit_amt}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="277" y="0" width="65" height="14" forecolor="#003333" uuid="ee4fade4-49b7-41e1-badf-8774b9b58a3f"/>
+					<box rightPadding="2"/>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_prin_real}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="761" y="0" width="60" height="14" forecolor="#003333" uuid="79db7986-285c-48c4-8998-9cad3093a930"/>
+					<box rightPadding="2"/>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_Rent_real}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="701" y="0" width="60" height="14" forecolor="#003333" uuid="fc163fc1-1ca6-42b4-b6a0-f97953c26318"/>
+					<box rightPadding="2"/>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_rent_chg}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="532" y="0" width="55" height="14" forecolor="#003333" uuid="528e5f8b-4001-421a-bc5c-5207f4ae9afc"/>
+					<box rightPadding="2"/>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_uepr_real}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="477" y="0" width="55" height="14" forecolor="#003333" uuid="555b7f30-f730-4c84-ab03-4716ea2ceb24"/>
+					<box rightPadding="2"/>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_uepr_chg}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="1006" y="0" width="55" height="14" forecolor="#003333" uuid="334e4bb3-bb46-4fe6-ae6b-a4611353d478"/>
+					<box rightPadding="2"/>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_add_real}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="951" y="0" width="55" height="14" forecolor="#003333" uuid="577479d4-49e3-4b3d-ab44-6702180b855b"/>
+					<box rightPadding="2"/>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_add_rent_chg}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="427" y="14" width="814" height="13" uuid="b39d5552-6384-44bf-9e8b-d7af99db0fc3"/>
+					<box>
+						<pen lineStyle="Dotted"/>
+						<topPen lineWidth="0.5" lineStyle="Dotted"/>
+						<leftPen lineWidth="0.5" lineStyle="Dotted"/>
+						<bottomPen lineWidth="0.5" lineStyle="Dotted"/>
+						<rightPen lineWidth="0.5" lineStyle="Dotted"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Summary of the account for Given Period]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="661" y="97" width="55" height="14" uuid="719cc95c-d3f5-49d1-bc0a-8f89db4de860"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Add Rent ]]></text>
+				</staticText>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="726" y="82" width="72" height="14" forecolor="#000033" uuid="86e0ff7d-261d-4513-91c2-441b3b5caad8"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_uepr_chg}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="727" y="112" width="72" height="16" forecolor="#000033" uuid="93a29acf-06d0-4590-bd60-2ec8caa68d86"/>
+					<box>
+						<topPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_rent_chg}+$V{v_uepr_chg}+$V{v_add_rent_chg}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="661" y="36" width="138" height="16" uuid="54a9eb20-d862-4cd7-bd84-96672d737008"/>
+					<box>
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Rent Charged]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="661" y="82" width="55" height="14" uuid="89f51091-619b-49dd-b740-47b815087bfb"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[UEPR ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="661" y="68" width="55" height="14" uuid="1200b1c6-b9c7-4a91-9766-fbfb59feee6d"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Rent ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="661" y="112" width="65" height="16" uuid="884b21b1-4849-44b1-990a-28a0fe259b36"/>
+					<box leftPadding="3">
+						<topPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Total ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="716" y="97" width="10" height="14" uuid="89c7ed3e-b148-4387-869b-22735c5a82b5"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="716" y="68" width="10" height="14" uuid="8d27b02c-f5e3-489b-ac66-d5f49148de00"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="716" y="113" width="10" height="14" uuid="7556ddf9-eb4c-4dad-a47b-037dc73d303b"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="726" y="68" width="72" height="14" forecolor="#000033" uuid="c29d9a9f-834c-4ffd-9772-fbee50362a04"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_rent_chg}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="716" y="82" width="10" height="14" uuid="3e026ff0-5fb7-4181-9b99-f5bf9b5c95c5"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="726" y="96" width="72" height="14" forecolor="#000033" uuid="3008af91-40c1-416e-8647-1a7165fd7323"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_add_rent_chg}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="935" y="111" width="71" height="16" forecolor="#000033" uuid="ac338ffc-070b-4911-876d-fd1be799c4b4"/>
+					<box>
+						<topPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{AC_ADV_PRIN}+$F{AC_ADV_UN_PROFIT}+$F{AC_ADV_PROFIT_RENT}+$F{AC_ADV_ADD_RENT}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="935" y="83" width="71" height="14" forecolor="#000033" uuid="1b830e60-a640-44dd-a680-bd0023fe3888"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{AC_ADV_UN_PROFIT}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="934" y="52" width="72" height="14" forecolor="#000033" uuid="92132069-b5c5-4191-8c8c-0e0d5965a86d"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{AC_ADV_PRIN}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="935" y="96" width="71" height="14" forecolor="#000033" uuid="ba230840-fb08-4c87-bf72-399ffbdc2ccb"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{AC_ADV_ADD_RENT}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="934" y="66" width="72" height="16" forecolor="#000033" uuid="9cd330c9-75b9-40c6-b75f-d111b40038a7"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{AC_ADV_PROFIT_RENT}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="870" y="96" width="55" height="14" uuid="a69f9d6c-9e08-4706-a22e-954d7e7e0d79"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Add Rent ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="870" y="52" width="55" height="14" uuid="984d0ef5-4993-4525-b51f-f1cb4f12167f"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Principal ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="870" y="67" width="55" height="14" uuid="61deb6c1-c796-4756-b99c-62ca6dce2ada"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Rent ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="870" y="81" width="55" height="14" uuid="fc6187d5-d9be-4c1a-be2e-53f47bc1cbb7"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[UEPR ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="870" y="111" width="65" height="16" uuid="5b887af9-da51-4373-afdb-989b1c343ef1"/>
+					<box leftPadding="3">
+						<topPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Total ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="866" y="36" width="140" height="16" uuid="0aa5dca9-985b-440b-b364-17b05f60a4ad"/>
+					<box>
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Advance / Default]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="925" y="67" width="10" height="14" uuid="bffa89c3-eb8b-4d73-b694-fd9ec355cd18"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="925" y="81" width="10" height="14" uuid="5f1e3a9c-b0ff-40d4-82db-e00fc5594d6a"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="925" y="112" width="10" height="14" uuid="dc86a14e-aca2-47f6-85b3-d08193f4d0b2"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="925" y="52" width="10" height="14" uuid="57aa04d4-5e93-491c-bd99-7e8f750c0749"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="925" y="96" width="10" height="14" uuid="d24316d3-ae62-4a9e-b405-21948f7a4a02"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="437" y="94" width="56" height="14" uuid="42d33c7f-4c67-4845-8810-c1d92995be1a"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Add Rent ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="493" y="66" width="10" height="14" uuid="da1e151e-656a-4a43-bf7a-aec5bac57878"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="437" y="36" width="150" height="16" uuid="4b0df463-d3b7-4231-9dc1-d73196170bb9"/>
+					<box>
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Deposit Adjusted]]></text>
+				</staticText>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="503" y="111" width="84" height="16" forecolor="#000033" uuid="b86e5559-5d88-4997-8957-449f7a2588de"/>
+					<box>
+						<topPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_prin_real}+$V{v_Rent_real}+$V{v_uepr_real}+$V{v_add_real}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="503" y="80" width="84" height="14" forecolor="#000033" uuid="470269be-8696-4f74-9fcc-582ad28c3786"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_uepr_real}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="493" y="80" width="10" height="14" uuid="3de2759e-7014-4008-9eaa-989d6e52b81c"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="493" y="110" width="10" height="14" uuid="2940f289-c0de-4432-b1c4-392b09f2fc97"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="493" y="52" width="10" height="14" uuid="35746318-4dee-42f4-9c8b-384f76183a8a"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="437" y="52" width="55" height="14" uuid="94b07ef9-1a2b-4aaf-aaa5-fd8e6a1c80c9"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Principal ]]></text>
+				</staticText>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="503" y="52" width="84" height="14" forecolor="#000033" uuid="ef7bab81-397c-4e83-8ec1-fce974d1dfa5"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_prin_real}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="493" y="95" width="10" height="14" uuid="f1ebf55b-3230-4a64-bf5b-b00dc110d14a"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="437" y="66" width="55" height="14" uuid="11fd77e7-324c-4a21-ad1a-a7772f85e744"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Rent ]]></text>
+				</staticText>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="503" y="94" width="84" height="14" forecolor="#000033" uuid="12608322-3acf-47fe-8575-f1eceab8bf0b"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_add_real}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="503" y="66" width="84" height="14" forecolor="#000033" uuid="9bdd41b9-7581-4700-b7c4-4d82871b8cc9"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{v_Rent_real}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="437" y="80" width="55" height="14" uuid="ff784f94-687b-4310-8d43-0aada9317ea9"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[UEPR ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="437" y="111" width="66" height="16" uuid="53860b03-f0b1-4665-9608-39da0c2e7843"/>
+					<box leftPadding="3">
+						<topPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Total ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1" y="134" width="1484" height="13" uuid="56a14058-d009-4c25-82d9-83b1dddd15d6"/>
+					<box>
+						<topPen lineWidth="1.0" lineStyle="Dotted"/>
+						<bottomPen lineWidth="1.0" lineStyle="Dotted"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[AP= Adjust to Principal, L=Law Charge, V=Voucher, C(n)=Cheque Issued(1 to 99) ,CR=Credit,DR=Debit ,IC=Incentive Voucher, UERP = Un-Earned Profit Rent]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1" y="147" width="1484" height="13" uuid="497b6a50-705f-4941-8f47-3a4bc359665f"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[*** Unless discrepancy is intimated within a month, the statement will be treated as correct ***]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="302" y="98" width="10" height="14" uuid="a7c43514-94a6-4545-9fd6-caf72b7a1f22"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="313" y="113" width="72" height="16" forecolor="#000033" uuid="cf2e2367-e26e-420b-9fa0-48c96e16a8f8"/>
+					<box>
+						<topPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{AC_RENT_CHARGED}+$F{AC_UN_PROFIT_CHARGED}+$F{AC_ADD_RENT_CHARGED}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="87" y="112" width="84" height="16" forecolor="#000033" uuid="e05ff7d7-f363-4bd6-a906-cf74547d351f"/>
+					<box>
+						<topPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{AC_PRIN_REAL}+$F{AC_PROFIT_RENT_REAL}+$F{AC_UN_PROFIT_REAL}+$F{AC_ADD_RENT_REAL}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="22" y="69" width="55" height="14" uuid="45ce3d84-730f-4537-8d21-67deae0ec046"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Rent ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="302" y="85" width="10" height="14" uuid="e1d683cb-3a5a-4bcf-8a84-c2bb9f4df8c3"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="77" y="113" width="10" height="14" uuid="bd20794c-945a-4351-9326-74174c45c2e6"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="22" y="98" width="55" height="14" uuid="e2939d1e-0710-4c65-94b5-b57884f57167"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Add Rent ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="302" y="114" width="10" height="14" uuid="27f010fc-2108-424e-ba93-2363287c0bb9"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="87" y="83" width="84" height="14" forecolor="#000033" uuid="145801cd-cba8-4f7c-949f-5866b554f989"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{AC_UN_PROFIT_REAL}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="302" y="70" width="10" height="14" uuid="e9687c24-b36b-4673-8679-59af673a1b5a"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="12" y="36" width="171" height="16" uuid="8a939d29-b008-4642-841b-db7fa16fbdd7"/>
+					<box>
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Deposit Adjusted]]></text>
+				</staticText>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="87" y="98" width="84" height="14" forecolor="#000033" uuid="b5e32218-7490-40e7-b200-0258b64f3e67"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{AC_ADD_RENT_REAL}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="234" y="36" width="163" height="16" uuid="72924977-c10d-4bd9-a96d-87cd40374fea"/>
+					<box>
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Rent Charged]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="77" y="99" width="10" height="14" uuid="ade0639f-76a6-4973-872f-569e8c26f1c6"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="313" y="98" width="72" height="14" forecolor="#000033" uuid="d8338e89-03d3-4aa6-a03c-5d4c89fe5c49"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{AC_ADD_RENT_CHARGED}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="247" y="83" width="55" height="14" uuid="e497f794-2a8e-4daf-baba-a69c65d0d07c"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[UEPR ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="247" y="69" width="55" height="14" uuid="3dee6937-6651-4673-b913-d52ec84dd8e5"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Rent ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="22" y="112" width="65" height="16" uuid="51ec206a-b365-4bc5-9fc9-06fa8bbbe4c5"/>
+					<box leftPadding="3">
+						<topPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Total ]]></text>
+				</staticText>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="87" y="54" width="84" height="14" forecolor="#000033" uuid="52dd9c83-1d2f-4206-b137-3e4898ee645b"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{AC_PRIN_REAL}]]></textFieldExpression>
+				</textField>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="312" y="83" width="72" height="14" forecolor="#000033" uuid="2c707471-360d-48e2-baa9-2f8e049446dc"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{AC_UN_PROFIT_CHARGED}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="22" y="54" width="55" height="14" uuid="9188e6d7-8519-401e-9b38-b6ccd39b3c78"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Principal ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="77" y="84" width="10" height="14" uuid="0d0f315b-e094-4c00-a98a-a92b26ce2ae3"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="77" y="54" width="10" height="14" uuid="d131d1d5-0f1e-446e-8e60-082f762d086d"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="247" y="98" width="55" height="14" uuid="ae2bc372-7783-47a8-905a-2491e5b420fe"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Add Rent ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="77" y="69" width="10" height="14" uuid="8db85241-e8d6-41b4-82ca-43da7ec51c74"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="247" y="113" width="65" height="16" uuid="89dbca81-6000-4de2-a00e-67e8088a5097"/>
+					<box leftPadding="3">
+						<topPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Total ]]></text>
+				</staticText>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="87" y="69" width="84" height="14" forecolor="#000033" uuid="0ba4ac02-df88-4dc0-ba34-0b8a7e9b4d59"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{AC_PROFIT_RENT_REAL}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="22" y="83" width="55" height="14" uuid="0e0aeb3e-1bbc-4088-b4e7-61743400c93c"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[UEPR ]]></text>
+				</staticText>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="312" y="69" width="72" height="14" forecolor="#000033" uuid="9d65a857-bbae-4633-83aa-caa4d375086c"/>
+					<box rightPadding="3">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{AC_RENT_CHARGED}]]></textFieldExpression>
+				</textField>
+				<rectangle>
+					<reportElement mode="Transparent" x="1268" y="12" width="217" height="119" uuid="f0a3c711-366d-47e5-9697-531aa13a5026"/>
+					<graphicElement>
+						<pen lineWidth="0.75"/>
+					</graphicElement>
+				</rectangle>
+				<staticText>
+					<reportElement x="1362" y="94" width="10" height="14" uuid="ac7883d6-68f4-425a-8562-f1ffe6279075"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1306" y="110" width="66" height="16" uuid="d471bdfb-b0d9-4204-a365-f786adf58cf7"/>
+					<box leftPadding="3">
+						<topPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Total ]]></text>
+				</staticText>
+				<textField pattern="###0.00;-###0.00">
+					<reportElement x="1141" y="112" width="84" height="16" forecolor="#000033" uuid="e21e5869-741e-43f8-98e0-27fa55c08774"/>
+					<box rightPadding="4">
+						<topPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{CUM_PRIN_BAL}+$F{CUM_RENT_BAL}+$F{CUM_UN_PROFIT_BAL}+$F{CUM_ADD_RENT_BAL}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="1362" y="109" width="10" height="14" uuid="3788f64a-6bb7-420a-8121-1fc3ee132acb"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1306" y="65" width="55" height="14" uuid="0bab3d23-9891-4aa6-a157-78392e35b08b"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Rent ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1076" y="36" width="150" height="16" uuid="de956246-0259-41ba-8c28-1dad9232f364"/>
+					<box>
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Balance]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1306" y="79" width="55" height="14" uuid="c9c6296c-e623-480c-8ed0-d637390e1df2"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[UEPR ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1362" y="51" width="10" height="14" uuid="315583e5-4205-4200-ae84-6f088919baf1"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1306" y="93" width="56" height="14" uuid="919d22ae-936e-4359-b055-336c267668b5"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Add Rent ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1362" y="65" width="10" height="14" uuid="b23f4eab-ba2e-40a2-a366-0e6926e38ebf"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1362" y="79" width="10" height="14" uuid="9cd43bbb-0f47-4f29-b3d3-7e7d7f7bc45b"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1306" y="51" width="55" height="14" uuid="fca687f0-264f-41ac-9ecb-50abdd4757e0"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Principal ]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="1141" y="54" width="84" height="14" uuid="0b1a1c37-fc4c-4f01-8e02-b78e55b1e058"/>
+					<box rightPadding="4"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{CUM_PRIN_BAL}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="1141" y="69" width="84" height="15" uuid="68d2bd89-9234-421c-8002-3e173af51236"/>
+					<box rightPadding="4"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{CUM_RENT_BAL}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="1141" y="84" width="84" height="14" uuid="c611513f-11a9-4c20-81bb-e6911407376b"/>
+					<box rightPadding="4"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{CUM_UN_PROFIT_BAL}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="1141" y="95" width="84" height="16" uuid="da57b3ca-465a-44af-a3a9-5f1bcac65012"/>
+					<box rightPadding="4"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font isBold="true" isItalic="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{CUM_ADD_RENT_BAL}]]></textFieldExpression>
+				</textField>
+				<rectangle>
+					<reportElement mode="Transparent" x="0" y="31" width="406" height="100" uuid="6aa9b422-1fdf-4165-be36-40f0a04109a9"/>
+					<graphicElement>
+						<pen lineWidth="0.75"/>
+					</graphicElement>
+				</rectangle>
+				<staticText>
+					<reportElement x="1" y="14" width="407" height="13" uuid="8fc7782a-95e1-4cf2-92bc-ea2afef2253a"/>
+					<box>
+						<pen lineStyle="Dotted"/>
+						<topPen lineWidth="0.5" lineStyle="Dotted"/>
+						<leftPen lineWidth="0.5" lineStyle="Dotted"/>
+						<bottomPen lineWidth="0.5" lineStyle="Dotted"/>
+						<rightPen lineWidth="0.5" lineStyle="Dotted"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Deposit and Rent Charged(Since Inception)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1306" y="36" width="154" height="13" uuid="adaa4772-4896-4307-8929-3abf373602af"/>
+					<box>
+						<pen lineStyle="Dotted"/>
+						<topPen lineWidth="0.5" lineStyle="Dotted"/>
+						<leftPen lineWidth="0.5" lineStyle="Dotted"/>
+						<bottomPen lineWidth="0.5" lineStyle="Dotted"/>
+						<rightPen lineWidth="0.5" lineStyle="Dotted"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Current A/C Balance Status]]></text>
+				</staticText>
+				<rectangle>
+					<reportElement mode="Transparent" x="427" y="31" width="814" height="100" uuid="45fe005b-21b9-4573-b1da-68eed2397a9a"/>
+					<graphicElement>
+						<pen lineWidth="0.75"/>
+					</graphicElement>
+				</rectangle>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="53" splitType="Stretch">
+			<textField>
+				<reportElement x="1" y="36" width="1484" height="15" forecolor="#000099" uuid="f20f3b31-6373-4c18-a625-28552b8757dd"/>
+				<box>
+					<bottomPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Monzil Investment  A/C Statement (Provisional)  between "+$P{p_from_date}+" and "+$P{p_to_date}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="361" y="23" width="783" height="13" uuid="e6457195-e5e0-4dc5-80c0-e7061206b6f9"/>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$P{BRANCH_NAME}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="1" y="0" width="1484" height="23" forecolor="#006600" uuid="2cbe966f-94c9-4c5c-8505-ad57a18f04b4"/>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Bangladesh House Building Finance Corporation]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="0" y="0" width="94" height="51" uuid="41323222-9751-4044-ae26-5b95a9640eb7"/>
+				<textFieldExpression><![CDATA[$P{LOGO_PATH}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<detail>
+		<band height="16" splitType="Stretch">
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="1" y="0" width="70" height="16" uuid="6e0e6b35-136d-4cf3-8209-afe050e6c460"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{TRAN_DATE}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="71" y="0" width="102" height="16" uuid="f074b054-5b07-4872-b721-bb96cc62354b"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{REF_NO}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="173" y="0" width="45" height="16" uuid="bb6200f7-3da8-4ad2-a4ec-36e7b8c18954"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{BANKCODE}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="218" y="0" width="59" height="16" uuid="4ce2a81e-a417-4af2-b303-b6dee47b2bb8"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{AMOUNT}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="277" y="0" width="65" height="16" uuid="c3bd7eea-3057-4ba7-87f7-c538c1a76f6e"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{PRIN_REAL}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="342" y="0" width="65" height="16" uuid="88027d6a-0e11-495e-8fc1-8ab84c3c29a3"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{PRIN_DR_CR}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="407" y="0" width="70" height="16" uuid="a7c1f83f-09ef-4ac7-88b6-318cde3641a6"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{CUM_PRIN_BAL}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="477" y="0" width="55" height="16" uuid="90920f6f-6103-42df-a419-41ffb2a201d6"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{UNERNED_PROFIT_CHG}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="532" y="0" width="55" height="16" uuid="53601945-6960-4f9d-83c2-3860a204e72f"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{UNERNED_PROFIT_REAL}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="587" y="0" width="55" height="16" uuid="2ffefaef-14a1-461b-8ac4-2d6e516a76ab"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{UNERNED_PROFIT_DR_CR}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="701" y="0" width="60" height="16" uuid="652811f5-7039-445d-8df5-de632adc72db"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{RENT_EARNED}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="761" y="0" width="60" height="16" uuid="a10668ef-da33-460b-8122-7d79109937b4"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{RENT_REAL}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="821" y="0" width="60" height="16" uuid="ea431e65-e7c2-4dcd-8763-0a4414ca75f2"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{RENT_DR_CR}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="881" y="0" width="70" height="16" uuid="f3230a0b-a697-465a-824e-bade7494ebed"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{CUM_RENT_BAL}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="951" y="0" width="55" height="16" uuid="49eecd73-9d6d-4c28-bdf0-4846f240b4c4"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{ADD_RENT_CHG}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="1006" y="0" width="55" height="16" uuid="fdc3a482-aa0e-4e27-8b90-4e1fbc62405b"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{ADD_RENT_REAL}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="1116" y="0" width="55" height="16" uuid="cad0ff41-843a-4933-851d-2c080700f5ae"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{CUM_ADD_RENT_BAL}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="1061" y="0" width="55" height="16" uuid="aecd4a0b-9d90-4f82-8ab1-055697c2a19a"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{ADD_RENT_DR_CR}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="642" y="0" width="59" height="16" uuid="420e28a6-f1d1-4bf3-b5a8-f73daf758a27"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{CUM_UN_PROFIT_BAL}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="1171" y="0" width="70" height="16" uuid="597b0260-5e99-4761-a5e2-edbbb5ffb749"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{ADV_PRIN}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="1241" y="0" width="55" height="16" uuid="ef56aaee-31a8-4197-b727-043c04e3e695"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{ADV_UN_PROFIT}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="1296" y="0" width="72" height="16" uuid="65cf4c95-be8e-433a-a7aa-165827841c21"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{ADV_PROFIT_RENT}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="1368" y="0" width="55" height="16" uuid="cb3f7865-32f5-4632-aeee-ed7a149b6768"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{ADV_ADD_RENT}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="1423" y="0" width="62" height="16" uuid="ba38dfe7-123a-453e-813c-d755c5e35399"/>
+				<box rightPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{TOTAL_OD}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="13">
+			<staticText>
+				<reportElement x="22" y="0" width="1463" height="13" uuid="0db87100-8ce8-4be0-ad14-385f88aa0a96"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Copyright © 2023. Design & Developed By ICT Department, BHBFC]]></text>
+			</staticText>
+		</band>
+	</pageFooter>
+</jasperReport>

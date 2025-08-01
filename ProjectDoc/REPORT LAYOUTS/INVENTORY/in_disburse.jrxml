@@ -1,0 +1,368 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="DisburseList" language="groovy" pageWidth="750" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="710" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" whenResourceMissingType="Empty" uuid="60ac3d09-d922-47fd-9795-e1d821b10c03">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="7"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="M_LOGO" class="java.lang.String"/>
+	<parameter name="BRANCH_NAME" class="java.lang.String"/>
+	<parameter name="LOGO_PATH" class="java.lang.String"/>
+	<parameter name="BRANCH_ADDRESS" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA["D:\\iReport\\PRMS\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="p_BranchCode" class="java.lang.String"/>
+	<parameter name="p_amount" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="P_FinYear" class="java.lang.String"/>
+	<parameter name="p_date" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="p_sl" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select DISBURSE_SL,LETTER_REF,REQUISITION_NO,DISBURSE_DATE,REMARKS,ITEM_PRODUCT,TO_CHAR(SUBSTR(REMARKS, 1, 4000)) REMARKS1,office,
+PRODUCT_SL,PRODUCT_DESC,NUMBER_OF_ITEM,SERIAL_FROM,SERIAL_TO,BRANCH_CODE,BRANCH_NAME  from table(pkg_report_inventory.fn_fetch_disburse_info($P{p_BranchCode},$P{p_date},$P{p_sl}))]]>
+	</queryString>
+	<field name="DISBURSE_SL" class="java.math.BigDecimal"/>
+	<field name="LETTER_REF" class="java.lang.String"/>
+	<field name="REQUISITION_NO" class="java.lang.String"/>
+	<field name="DISBURSE_DATE" class="java.sql.Timestamp"/>
+	<field name="REMARKS" class="oracle.jdbc.OracleClob"/>
+	<field name="ITEM_PRODUCT" class="java.lang.String"/>
+	<field name="REMARKS1" class="java.lang.String"/>
+	<field name="OFFICE" class="java.lang.String"/>
+	<field name="PRODUCT_SL" class="java.math.BigDecimal"/>
+	<field name="PRODUCT_DESC" class="java.lang.String"/>
+	<field name="NUMBER_OF_ITEM" class="java.math.BigDecimal"/>
+	<field name="SERIAL_FROM" class="java.math.BigDecimal"/>
+	<field name="SERIAL_TO" class="java.math.BigDecimal"/>
+	<field name="BRANCH_CODE" class="java.lang.String"/>
+	<field name="BRANCH_NAME" class="java.lang.String"/>
+	<variable name="PRICE_1" class="java.math.BigDecimal" resetType="Group" resetGroup="ProductNature" calculation="Sum">
+		<variableExpression><![CDATA[]]></variableExpression>
+	</variable>
+	<variable name="NUMBER_OF_ITEM_1" class="java.math.BigDecimal" resetType="Group" resetGroup="ProductNature" calculation="Sum">
+		<variableExpression><![CDATA[$F{NUMBER_OF_ITEM}]]></variableExpression>
+	</variable>
+	<group name="ProductNature" isReprintHeaderOnEachPage="true" keepTogether="true">
+		<groupExpression><![CDATA[]]></groupExpression>
+		<groupHeader>
+			<band height="30">
+				<staticText>
+					<reportElement stretchType="RelativeToTallestObject" x="0" y="14" width="32" height="16" uuid="90da6147-b00d-47a0-8dc6-4eab47b6061a"/>
+					<box leftPadding="4">
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[SL]]></text>
+				</staticText>
+				<staticText>
+					<reportElement stretchType="RelativeToTallestObject" x="32" y="14" width="56" height="16" uuid="a9b3cb79-d5e4-4222-92a6-e2817bf643df"/>
+					<box leftPadding="4">
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Item Code]]></text>
+				</staticText>
+				<staticText>
+					<reportElement stretchType="RelativeToTallestObject" x="88" y="14" width="179" height="16" uuid="dbe061ea-ae0e-4e9a-a35c-ccf8e278bdae"/>
+					<box leftPadding="4">
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Product Desc]]></text>
+				</staticText>
+				<staticText>
+					<reportElement stretchType="RelativeToTallestObject" x="610" y="14" width="100" height="16" uuid="643f5bd4-09c5-4724-bbe7-8f55bf69d758"/>
+					<box leftPadding="4">
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[No. Of Item]]></text>
+				</staticText>
+				<staticText>
+					<reportElement stretchType="RelativeToTallestObject" x="504" y="14" width="106" height="16" uuid="652a6a83-f55b-451c-ad48-b8425f4487cd"/>
+					<box leftPadding="4">
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Product SL]]></text>
+				</staticText>
+				<staticText>
+					<reportElement stretchType="RelativeToTallestObject" x="267" y="14" width="52" height="16" uuid="404c92a2-57ae-452a-97c8-9e350c9a00ce"/>
+					<box leftPadding="4">
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Serial To]]></text>
+				</staticText>
+				<staticText>
+					<reportElement stretchType="RelativeToTallestObject" x="319" y="14" width="64" height="16" uuid="592cb631-764c-4423-8a46-f786fa99221e"/>
+					<box leftPadding="4">
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Serial From]]></text>
+				</staticText>
+				<staticText>
+					<reportElement stretchType="RelativeToTallestObject" x="383" y="14" width="121" height="16" uuid="2ffcc102-8cb4-4457-83c2-d8188dec3a50"/>
+					<box leftPadding="4">
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Remarks]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="20">
+				<staticText>
+					<reportElement x="0" y="0" width="610" height="20" forecolor="#000000" uuid="d9f2ae8b-9f7d-4c5b-aa90-1deb6e5e68fe"/>
+					<box leftPadding="4" rightPadding="6">
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Total Disbursed Item:]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement x="610" y="0" width="100" height="20" uuid="99736f4f-b483-46c0-9b7f-3af839cc56f0"/>
+					<box leftPadding="4">
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textFieldExpression><![CDATA[$V{NUMBER_OF_ITEM_1}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="104" splitType="Stretch">
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="610" y="68" width="100" height="20" uuid="0eb4d9de-0720-4ae6-9852-16d17b0f1144"/>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<subreport>
+				<reportElement x="32" y="0" width="643" height="68" uuid="231d081f-0a9c-4c1c-a30c-7779659a7e10"/>
+				<subreportParameter name="BRANCH_NAME">
+					<subreportParameterExpression><![CDATA[$P{BRANCH_NAME}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="SUBREPORT_DIR">
+					<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="M_LOGO">
+					<subreportParameterExpression><![CDATA[$P{M_LOGO}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="BRANCH_ADDRESS">
+					<subreportParameterExpression><![CDATA[$P{BRANCH_ADDRESS}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="LOGO_PATH">
+					<subreportParameterExpression><![CDATA[$P{LOGO_PATH}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Header_Portrait.jasper"]]></subreportExpression>
+			</subreport>
+			<textField>
+				<reportElement x="32" y="68" width="597" height="20" forecolor="#0000CC" uuid="207c04cb-3d43-4ffc-bd9d-05ad73b9b69e"/>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Disburse Details"]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy">
+				<reportElement x="77" y="88" width="67" height="16" uuid="c4f0e8cb-9390-4ada-b4e8-6818d9e4ea3d"/>
+				<textFieldExpression><![CDATA[$P{p_date}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="171" y="88" width="40" height="16" uuid="a2f0b2b6-d060-4922-bf37-d625b826d69e"/>
+				<textFieldExpression><![CDATA[$P{p_sl}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="518" y="88" width="110" height="16" uuid="ffa73807-76a3-42d0-a10f-7e6c8357419e"/>
+				<textFieldExpression><![CDATA[$F{LETTER_REF}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="675" y="88" width="35" height="16" uuid="dfc09a4d-cb39-4072-ad17-58e251b65c6a"/>
+				<textFieldExpression><![CDATA[$F{REQUISITION_NO}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="88" width="77" height="16" uuid="4f7594c2-d6f7-4e40-bda3-dcd1ac45cb31"/>
+				<textElement textAlignment="Right"/>
+				<text><![CDATA[Disbursed Date: ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="88" width="27" height="16" uuid="3a530369-10fd-4984-acc9-cf96b017f20f"/>
+				<textElement textAlignment="Right"/>
+				<text><![CDATA[SL:  ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="466" y="88" width="52" height="16" uuid="27f027d1-12db-4e4e-8da9-957a4ba1c41a"/>
+				<textElement textAlignment="Right"/>
+				<text><![CDATA[Letter Ref: ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="629" y="88" width="46" height="16" uuid="6c719840-0c63-4a48-a99f-1628a09e44a6"/>
+				<textElement textAlignment="Right"/>
+				<text><![CDATA[Req. No: ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="211" y="88" width="86" height="16" uuid="323b915b-6c8a-43c9-8679-488480403a52"/>
+				<textElement textAlignment="Right"/>
+				<text><![CDATA[Disbursed Office: ]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="297" y="88" width="169" height="16" uuid="4338d26d-0bd5-47eb-b286-2154612aad59"/>
+				<textFieldExpression><![CDATA[$F{OFFICE}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<detail>
+		<band height="16" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="32" y="0" width="56" height="16" uuid="ffa2b2a3-b7f5-451d-88f2-1a85929b1edc"/>
+				<box leftPadding="4">
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{ITEM_PRODUCT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="88" y="0" width="179" height="16" uuid="847e9bea-9d58-43e9-b1f3-b9f698e36c38"/>
+				<box leftPadding="4">
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{PRODUCT_DESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="610" y="0" width="100" height="16" uuid="88de11b4-212e-4c7f-918c-ffddaefd7e11"/>
+				<box leftPadding="4">
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{NUMBER_OF_ITEM}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="504" y="0" width="106" height="16" uuid="dfc8c21a-dfe5-4549-806b-f9426876c20d"/>
+				<box leftPadding="4">
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{PRODUCT_SL}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="267" y="0" width="52" height="16" uuid="b923f061-9859-4a10-88f2-8ab8d105e379"/>
+				<box leftPadding="4">
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{SERIAL_TO}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="319" y="0" width="64" height="16" uuid="541e1f37-f434-4327-a7b4-c681ddaceac3"/>
+				<box leftPadding="4">
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{SERIAL_FROM}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="0" y="0" width="32" height="16" uuid="8ae40649-3ad5-464a-9e8c-54384e579384"/>
+				<box leftPadding="4">
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="383" y="0" width="121" height="16" uuid="058b323b-530f-49b4-9cb3-f4d24c8cc633"/>
+				<box leftPadding="4">
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{REMARKS1}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="21">
+			<textField>
+				<reportElement x="297" y="1" width="80" height="20" uuid="9232cfc5-7bb0-49aa-a427-de8721d41d71"/>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA["Page "+$V{PAGE_NUMBER}+" of"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement x="377" y="1" width="40" height="20" uuid="fd84db2b-8cf2-4392-a69f-0820c0c0c3ad"/>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>
